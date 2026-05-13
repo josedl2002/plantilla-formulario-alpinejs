@@ -218,4 +218,6 @@ class StoreTransportDiagnosticFormRequest extends FormRequest
             'governance_notes.max' => 'Las notas de gobernanza no deben exceder :max caracteres.',
         ];
     }
+
+    
 }

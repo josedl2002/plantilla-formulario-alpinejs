@@ -15,12 +15,12 @@
             <div x-data="wizard({
             totalSteps: 9,
             currentStep: 1,
-            hasRoom: false,
-            hasRoomGeneral: false,
-            hasIndicators: false,
-            hasApi: false,
-            hasEtl: false,
-            interopStandards: false,
+            hasRoom: {{ old('has_situational_room') == '1' ? 'true' : 'false' }},
+            hasRoomGeneral: {{ old('has_situational_room_general') == '1' ? 'true' : 'false' }},
+            hasIndicators: {{ old('has_indicators') == '1' ? 'true' : 'false' }},
+            hasApi: {{ old('has_public_api') == '1' ? 'true' : 'false' }},
+            hasEtl: {{ old('has_etl') == '1' ? 'true' : 'false' }},
+            interopStandards: {{ old('interop_standards') == '1' ? 'true' : 'false' }},
             transitionDirection: 'forward',
             showSuccessModal: {{ session('registered_success') ? 'true' : 'false' }},
             steps: [
@@ -737,7 +737,6 @@ function wizard(config) {
 .wizard-step-wrapper {
     position: relative;
     min-height: 60px;
-    max-height: 70vh;
     overflow-y: auto;
 }
 .step-card {

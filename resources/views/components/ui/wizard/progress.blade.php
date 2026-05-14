@@ -16,7 +16,7 @@
     <div class="wizard-indicators-wrapper position-relative mb-3">
         
         <!-- Barra de progreso (track + fill) -->
-        <div class="wizard-progress-bar">
+        <div class="wizard-progress-bar position-absolute start-0 end-0" style="top: 50%; transform: translateY(14px);">
             <div class="wizard-track rounded-pill" style="height: 6px; background: #E2E8F0;"></div>
             <div class="wizard-fill position-absolute top-0 start-0 rounded-pill" 
                  style="height: 6px; background: linear-gradient(90deg, #1E40AF 0%, #3B82F6 100%); transition: width 0.4s ease;"
@@ -25,19 +25,20 @@
         </div>
 
         <!-- Círculos indicadores sobre la barra -->
-        <div class="wizard-dots position-absolute top-0 start-0 end-0 d-flex justify-content-between" 
-             style="transform: translateY(-50%);">
+        <div class="wizard-dots position-absolute top-50 start-0 end-0 d-flex justify-content-between" 
+             style="transform: translateY(0);">
             @foreach($steps as $index => $step)
                 @php 
                     $stepNum = $index + 1;
                 @endphp
-                <div class="wizard-dot-wrapper d-flex flex-column align-items-center"
-                     role="button"
-                     tabindex="0"
+<div class="wizard-dot-wrapper d-flex flex-column align-items-center"
+                      role="button"
+                      tabindex="0"
 @click="if({{ $stepNum }} < currentStep) { currentStep = {{ $stepNum }}; }"
-                       @keydown.enter="if({{ $stepNum }} < currentStep) { currentStep = {{ $stepNum }}; }"
-                     :style="cursor = '{{ $stepNum }}' < currentStep ? 'pointer' : 'default'"
-                     aria-label="Paso {{ $stepNum }}: {{ $step['title'] ?? 'Paso ' . $stepNum }}">
+                      @keydown.enter="if({{ $stepNum }} < currentStep) { currentStep = {{ $stepNum }}; }"
+                      :style="cursor = '{{ $stepNum }}' < currentStep ? 'pointer' : 'default'"
+                      aria-label="Paso {{ $stepNum }}: {{ $step['title'] ?? 'Paso ' . $stepNum }}"
+                      title="{{ $step['title'] ?? 'Paso ' . $stepNum }}">
                     
                     <!-- Círculo indicador -->
                     <div class="wizard-dot rounded-circle d-flex align-items-center justify-content-center"
@@ -88,7 +89,7 @@
                          'fw-600 text-primary': currentStep === {{ $stepNum }},
                          'fw-500 text-dark': currentStep > {{ $stepNum }},
                          'fw-400 text-muted': currentStep < {{ $stepNum }}
-                      }"
+                       }"
                       style="font-size: 0.7rem; white-space: nowrap; transition: all 0.3s ease;">
                     {{ $step['title'] ?? "Paso $stepNum" }}
                 </span>
@@ -96,26 +97,34 @@
         @endforeach
     </div>
 
-    <!-- Texto accesible para screen readers -->
+<!-- Texto accesible para screen readers -->
     <div class="visually-hidden" x-text="`Paso ${currentStep} de ${totalSteps}: ${steps[currentStep - 1]?.title || 'Actual'}`"></div>
 </div>
 
 @push('styles')
 <style>
 .wizard-progress-container {
-    padding: 1.25rem 1rem;
+    padding: 1.25rem 1.5rem;
     background: linear-gradient(135deg, #FAFAFA 0%, #F1F5F9 100%);
     border-radius: 12px;
     border: 1px solid #E2E8F0;
 }
 
-.wizard-progress-bar {
+/* Centrar el wrapper completo */
+.wizard-indicators-wrapper {
     position: relative;
-    margin: 0 14px;
+    margin-bottom: 1.5rem;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.wizard-progress-bar {
+    margin: 0 10px;
 }
 
 .wizard-dots {
-    padding: 0 14px;
+    padding: 0 10px;
 }
 
 .wizard-dot-wrapper {
@@ -155,10 +164,7 @@
         width: 24px !important;
         height: 24px !important;
     }
-    .wizard-label {
-        font-size: 0.6rem !important;
-        max-width: 50px;
-    }
+
     .wizard-track, .wizard-fill {
         height: 4px !important;
     }

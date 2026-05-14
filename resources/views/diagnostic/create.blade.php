@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="row justify-content-center">
-    <div class="col-lg-10 col-xl-9">
+    <div class="col-lg-8 col-xl-7">
 
         <div class="wizard-wrapper">
 
@@ -42,10 +42,10 @@
                 @csrf
 
                 <x-ui.wizard.progress :steps="[
-                    ['title'=>'General'], ['title'=>'Sala'], ['title'=>'Gestión'],
-                    ['title'=>'Indicadores'], ['title'=>'Tecnología'],
-                    ['title'=>'Interoperabilidad'], ['title'=>'Talento'],
-                    ['title'=>'Gobernanza'], ['title'=>'Revisión']
+                    ['title'=>''], ['title'=>''], ['title'=>''],
+                    ['title'=>''], ['title'=>''],
+                    ['title'=>''], ['title'=>''],
+                    ['title'=>''], ['title'=>'']
                 ]" />
 
                 <div class="wizard-step-wrapper" x-ref="stepWrapper">

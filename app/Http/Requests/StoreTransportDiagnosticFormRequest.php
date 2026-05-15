@@ -51,7 +51,7 @@ class StoreTransportDiagnosticFormRequest extends FormRequest
             'indicator_types' => 'required_if:has_indicators,1|nullable|string|max:1000',
             'indicator_examples' => 'required_if:has_indicators,1|nullable|string|max:1000',
             'indicators_standardized' => 'required_if:has_indicators,1|nullable|in:Sí,No,Parcial',
-            'indicators' => 'nullable|string|max:5000',
+            'indicators' => 'required_if:has_indicators,1|nullable|json|max:5000',
             'dashboard_visualization' => 'required_if:has_indicators,1|nullable|boolean',
 
             // 5. Tecnología
@@ -172,6 +172,7 @@ class StoreTransportDiagnosticFormRequest extends FormRequest
             'indicator_examples.max' => 'Los ejemplos de indicadores no deben exceder :max caracteres.',
             'indicators_standardized.required_if' => 'Indique si los indicadores están estandarizados.',
             'indicators_standardized.in' => 'La opción de indicadores estandarizados no es válida.',
+            'indicators.required_if' => 'El detalle de indicadores es requerido cuando se poseen indicadores.',
             'indicators.max' => 'El detalle de indicadores no debe exceder :max caracteres.',
             'dashboard_visualization.required_if' => 'Indique si hay visualización en dashboards.',
 

@@ -222,8 +222,8 @@
                                             <x-ui.select name="dashboard_visualization" label="¿Se Visualización en dashboards?" :options="[1=>'Sí',0=>'No']" />
                                         </div>
                                     </div>
-                                    <div class="mt-3">
-                                        <x-ui.textarea name="indicators" label="Detalle de Indicadores" placeholder="Nombre, frecuencia, tiempo real (ejemplo: {\"name\":\"KPI\",\"frequency\":\"Diaria\",\"real_time\":true})" rows="3" />
+                                    <div class="mt-3 w-100">
+                                        <x-ui.tags-input name="indicators" label="Detalle de Indicadores" placeholder="Escribe un indicador y presiona Enter" :required-when="'hasIndicators'" />
                                     </div>
                                 </div>
                             </template>
@@ -555,7 +555,7 @@
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content border-0 shadow">
                         <div class="modal-body text-center p-5">
-                            <div class="mb-4">
+<div class="mb-4 d-flex justify-content-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="#198754" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
                                     <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
                                 </svg>
@@ -675,6 +675,7 @@ function wizard(config) {
                 valid = this.validateConditionalField('indicator_examples') && valid;
                 valid = this.validateConditionalField('indicators_standardized') && valid;
                 valid = this.validateConditionalField('dashboard_visualization') && valid;
+                valid = this.validateIndicatorsField() && valid;
             }
 
             if (this.currentStep === 5 && this.hasApi === true) {
@@ -702,6 +703,31 @@ function wizard(config) {
                 return false;
             }
             field.classList.remove('is-invalid');
+            return true;
+        },
+        validateIndicatorsField() {
+            const hiddenInput = document.querySelector('input[name="indicators"]');
+            if (!hiddenInput) {
+                console.log('No se encontró input de indicators');
+                return true;
+            }
+
+            try {
+                const tags = JSON.parse(hiddenInput.value || '[]');
+                if (this.hasIndicators && (!tags || tags.length === 0)) {
+                    hiddenInput.previousElementSibling.classList.add('is-invalid');
+                    return false;
+                }
+            } catch (e) {
+                if (this.hasIndicators && !hiddenInput.value.trim()) {
+                    hiddenInput.previousElementSibling.classList.add('is-invalid');
+                    return false;
+                }
+            }
+
+            if (hiddenInput.previousElementSibling) {
+                hiddenInput.previousElementSibling.classList.remove('is-invalid');
+            }
             return true;
         },
         goToStep(step) {

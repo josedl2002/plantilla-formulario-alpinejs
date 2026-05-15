@@ -26,6 +26,7 @@
     <textarea 
         name="{{ $name }}" 
         id="{{ $name }}" 
+        x-ref="{{ $name }}"
         class="form-control @error($errorKey) is-invalid @enderror"
         rows="{{ $rows }}"
         @if($placeholder) placeholder="{{ $placeholder }}" @endif

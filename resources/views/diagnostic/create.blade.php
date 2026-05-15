@@ -23,6 +23,7 @@
             interopStandards: {{ old('interop_standards') == '1' ? 'true' : 'false' }},
             transitionDirection: 'forward',
             showSuccessModal: {{ session('registered_success') ? 'true' : 'false' }},
+            formData: {},
             steps: [
                 { id: 1, title: 'General', fields: ['entity_name','transport_type','country_region','authority_name','authority_position','authority_email','authority_phone','entity_email','entity_phone','geo_distribution','has_situational_room_general','situational_room_locations','room_responsible_name','room_responsible_phone','room_responsible_email','entity_logo_path'] },
                 { id: 2, title: 'Sala', fields: ['has_situational_room','room_name','room_year','room_operates_24_7'] },
@@ -36,9 +37,10 @@
             ]
         })"
         x-init="initWizard()"
+        @form-data-sync.window="syncFormData()"
         class="wizard-container">
 
-            <form action="{{ route('diagnostic.store') }}" method="POST" enctype="multipart/form-data" @submit.prevent="submitForm" novalidate>
+            <form action="{{ route('diagnostic.store') }}" method="POST" enctype="multipart/form-data" @submit.prevent="submitForm" @input="syncFormData()" novalidate>
                 @csrf
 
                 <x-ui.wizard.progress :steps="[
@@ -101,7 +103,7 @@
                             </div>
                             <hr class="my-4" style="border-color: #DEE2E6;">
                             <div class="mb-3">
-                                <x-ui.select name="has_situational_room_general" label="¿Poseen Sala Situacional?" :options="[1=>'Sí',0=>'No']" @change="hasRoomGeneral = $el.value === '1'" />
+                                <x-ui.select name="has_situational_room_general" label="¿Poseen Sala Situacional?" :options="[1=>'Sí',0=>'No']" @change="hasRoomGeneral = $el.value === '1'; $nextTick(() => syncFormData())" />
                             </div>
                             <template x-if="hasRoomGeneral">
                                 <div class="border rounded-3 p-3" style="background-color: #F8F9FA;">
@@ -138,7 +140,7 @@
                             <small class="text-muted">Infraestructura de monitoreo</small>
                         </div>
                         <div class="card-body">
-                            <x-ui.select name="has_situational_room" label="¿Cuentan con Sala Situacional activa?" :options="[1=>'Sí',0=>'No']" @change="hasRoom = $el.value === '1'" />
+                            <x-ui.select name="has_situational_room" label="¿Cuentan con Sala Situacional activa?" :options="[1=>'Sí',0=>'No']" @change="hasRoom = $el.value === '1'; $nextTick(() => syncFormData())" />
                             <template x-if="hasRoom">
                                 <div class="mt-3">
                                     <div class="row g-3">
@@ -203,7 +205,7 @@
                             <small class="text-muted">Métricas y visualización</small>
                         </div>
                         <div class="card-body">
-                            <x-ui.select name="has_indicators" label="¿Cuentan con indicadores de gestión?" :options="[1=>'Sí',0=>'No']" @change="hasIndicators = $el.value === '1'" />
+                            <x-ui.select name="has_indicators" label="¿Cuentan con indicadores de gestión?" :options="[1=>'Sí',0=>'No']" @change="hasIndicators = $el.value === '1'; $nextTick(() => syncFormData())" />
                             <template x-if="hasIndicators">
                                 <div class="mt-3">
                                     <div class="row g-3">
@@ -270,7 +272,7 @@
                                     <x-ui.select name="metadata_automation" label="¿Automatización de metadatos?" :options="[1=>'Sí',0=>'No']" />
                                 </div>
                                 <div class="col-md-4">
-                                    <x-ui.select name="has_public_api" label="¿API pública?" :options="[1=>'Sí',0=>'No']" @change="hasApi = $el.value === '1'" />
+                                    <x-ui.select name="has_public_api" label="¿API pública?" :options="[1=>'Sí',0=>'No']" @change="hasApi = $el.value === '1'; $nextTick(() => syncFormData())" />
                                 </div>
                             </div>
                             <template x-if="hasApi">
@@ -283,7 +285,7 @@
                             <hr class="my-4" style="border-color: #DEE2E6;">
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <x-ui.select name="has_etl" label="¿Tienen procesos ETL?" :options="[1=>'Sí',0=>'No']" @change="hasEtl = $el.value === '1'" help="ETL (Extract, Transform, Load): Procesos de extracción, transformación y carga de datos desde múltiples fuentes hacia un repositorio centralizado." />
+                                    <x-ui.select name="has_etl" label="¿Tienen procesos ETL?" :options="[1=>'Sí',0=>'No']" @change="hasEtl = $el.value === '1'; $nextTick(() => syncFormData())" help="ETL (Extract, Transform, Load): Procesos de extracción, transformación y carga de datos desde múltiples fuentes hacia un repositorio centralizado." />
                                 </div>
                             </div>
                             <template x-if="hasEtl">
@@ -329,7 +331,7 @@
                             <x-ui.select name="shares_data" label="¿Comparten datos con otras entidades?" :options="[1=>'Sí',0=>'No']" />
                             <hr class="my-4" style="border-color: #DEE2E6;">
                             <div class="mb-3">
-                                <x-ui.select name="interop_standards" label="¿Existen estándares de interoperabilidad aplicados?" :options="[1=>'Sí',0=>'No']" @change="interopStandards = $el.value === '1'" />
+                                <x-ui.select name="interop_standards" label="¿Existen estándares de interoperabilidad aplicados?" :options="[1=>'Sí',0=>'No']" @change="interopStandards = $el.value === '1'; $nextTick(() => syncFormData())" />
                             </div>
                             <template x-if="interopStandards">
                                 <div class="row g-3 mt-3">
@@ -469,12 +471,12 @@
                                             Información General
                                         </h6>
                                         <div class="small">
-                                            <div class="mb-2"><strong>Entidad:</strong> <span x-text="$refs.entity_name?.options[$refs.entity_name.selectedIndex]?.text || 'No seleccionado'" class="text-muted"></span></div>
-                                            <div class="mb-2"><strong>Tipo:</strong> <span x-text="$refs.transport_type?.options[$refs.transport_type.selectedIndex]?.text || 'No seleccionado'" class="text-muted"></span></div>
-                                            <div class="mb-2"><strong>País:</strong> <span x-text="$refs.country_region?.value || 'No proporcionado'" class="text-muted"></span></div>
-                                            <div class="mb-2"><strong>Máxima Autoridad:</strong> <span x-text="$refs.authority_name?.value || 'No proporcionado'" class="text-muted"></span></div>
+                                            <div class="mb-2"><strong>Entidad:</strong> <span x-text="formData.entity_name_text || 'No seleccionado'" class="text-muted"></span></div>
+                                            <div class="mb-2"><strong>Tipo:</strong> <span x-text="formData.transport_type_text || 'No seleccionado'" class="text-muted"></span></div>
+                                            <div class="mb-2"><strong>País:</strong> <span x-text="formData.country_region || 'No proporcionado'" class="text-muted"></span></div>
+                                            <div class="mb-2"><strong>Máxima Autoridad:</strong> <span x-text="formData.authority_name || 'No proporcionado'" class="text-muted"></span></div>
                                             <div class="mb-2"><strong>Sala Situacional:</strong> <span x-text="hasRoomGeneral === true ? 'Sí' : 'No'" :class="hasRoomGeneral === true ? 'text-success' : 'text-muted'"></span></div>
-                                            <div class="mb-0"><strong>Cobertura:</strong> <span x-text="$refs.geo_distribution?.value || 'No proporcionada'" class="text-muted"></span></div>
+                                            <div class="mb-0"><strong>Cobertura:</strong> <span x-text="formData.geo_distribution || 'No proporcionada'" class="text-muted"></span></div>
                                         </div>
                                     </div>
                                 </div>
@@ -488,13 +490,12 @@
                                             <div class="mb-2"><strong>Tiene Sala Activa:</strong> <span x-text="hasRoom === true ? 'Sí' : 'No'" :class="hasRoom === true ? 'text-success' : 'text-muted'"></span></div>
                                             <template x-if="hasRoom">
                                                 <div>
-                                                    <div class="mb-2"><strong>Nombre Sala:</strong> <span x-text="$refs.room_name?.value || 'No proporcionado'" class="text-muted"></span></div>
-                                                    <div class="mb-2"><strong>Año Implementación:</strong> <span x-text="$refs.room_year?.value || 'No proporcionado'" class="text-muted"></span></div>
-                                                    <div class="mb-2"><strong>Opera 24/7:</strong> <span x-text="$refs.room_operates_24_7?.options[$refs.room_operates_24_7.selectedIndex]?.text || 'No seleccionado'" class="text-muted"></span></div>
+                                                    <div class="mb-2"><strong>Nombre Sala:</strong> <span x-text="formData.room_name || 'No proporcionado'" class="text-muted"></span></div>
+                                                    <div class="mb-2"><strong>Año Implementación:</strong> <span x-text="formData.room_year || 'No proporcionado'" class="text-muted"></span></div>
+                                                    <div class="mb-2"><strong>Opera 24/7:</strong> <span x-text="formData.room_operates_24_7_text || 'No seleccionado'" class="text-muted"></span></div>
                                                 </div>
                                             </template>
-                                            <div class="mb-2"><strong>Monitoreo Continuo:</strong> <span x-text="$refs.continuous_monitoring?.value === '1' ? 'Sí' : 'No'" :class="$refs.continuous_monitoring?.value === '1' ? 'text-success' : 'text-muted'"></span></div>
-                                            <div class="mb-0"><strong>Frecuencia:</strong> <span x-text="$refs.update_frequency?.options[$refs.update_frequency.selectedIndex]?.text || 'No seleccionada'" class="text-muted"></span></div>
+                                            <div class="mb-0"><strong>Monitoreo Continuo:</strong> <span x-text="formData.continuous_monitoring === '1' ? 'Sí' : 'No'" :class="formData.continuous_monitoring === '1' ? 'text-success' : 'text-muted'"></span></div>
                                         </div>
                                     </div>
                                 </div>
@@ -505,9 +506,9 @@
                                             Tecnología
                                         </h6>
                                         <div class="small">
-                                            <div class="mb-2"><strong>Nivel Integración:</strong> <span x-text="$refs.integration_level?.options[$refs.integration_level.selectedIndex]?.text || 'No seleccionado'" class="text-muted"></span></div>
-                                            <div class="mb-2"><strong>Datos Centralizados:</strong> <span x-text="$refs.data_centralized?.value === '1' ? 'Sí' : 'No'" :class="$refs.data_centralized?.value === '1' ? 'text-success' : 'text-muted'"></span></div>
-                                            <div class="mb-2"><strong>Tiempo Real:</strong> <span x-text="$refs.tech_data_real_time?.options[$refs.tech_data_real_time.selectedIndex]?.text || 'No seleccionado'" class="text-muted"></span></div>
+                                            <div class="mb-2"><strong>Nivel Integración:</strong> <span x-text="formData.integration_level_text || 'No seleccionado'" class="text-muted"></span></div>
+                                            <div class="mb-2"><strong>Datos Centralizados:</strong> <span x-text="formData.data_centralized === '1' ? 'Sí' : 'No'" :class="formData.data_centralized === '1' ? 'text-success' : 'text-muted'"></span></div>
+                                            <div class="mb-2"><strong>Tiempo Real:</strong> <span x-text="formData.tech_data_real_time_text || 'No seleccionado'" class="text-muted"></span></div>
                                             <div class="mb-2"><strong>API Pública:</strong> <span x-text="hasApi === true ? 'Sí' : 'No'" :class="hasApi === true ? 'text-success' : 'text-muted'"></span></div>
                                             <div class="mb-0"><strong>Procesos ETL:</strong> <span x-text="hasEtl === true ? 'Sí' : 'No'" :class="hasEtl === true ? 'text-success' : 'text-muted'"></span></div>
                                         </div>
@@ -520,10 +521,10 @@
                                             Resumen General
                                         </h6>
                                         <div class="small">
-                                            <div class="mb-2"><strong>Comparten Datos:</strong> <span x-text="$refs.shares_data?.value === '1' ? 'Sí' : 'No'" :class="$refs.shares_data?.value === '1' ? 'text-success' : 'text-muted'"></span></div>
+                                            <div class="mb-2"><strong>Comparten Datos:</strong> <span x-text="formData.shares_data === '1' ? 'Sí' : 'No'" :class="formData.shares_data === '1' ? 'text-success' : 'text-muted'"></span></div>
                                             <div class="mb-2"><strong>Estandares Interop:</strong> <span x-text="interopStandards === true ? 'Sí' : 'No'" :class="interopStandards === true ? 'text-success' : 'text-muted'"></span></div>
                                             <div class="mb-2"><strong>Tiene Indicadores:</strong> <span x-text="hasIndicators === true ? 'Sí' : 'No'" :class="hasIndicators === true ? 'text-success' : 'text-muted'"></span></div>
-                                            <div class="mb-2"><strong>Políticas Datos:</strong> <span x-text="$refs.data_policies?.value === '1' ? 'Sí' : 'No'" :class="$refs.data_policies?.value === '1' ? 'text-success' : 'text-muted'"></span></div>
+                                            <div class="mb-2"><strong>Políticas Datos:</strong> <span x-text="formData.data_policies === '1' ? 'Sí' : 'No'" :class="formData.data_policies === '1' ? 'text-success' : 'text-muted'"></span></div>
                                         </div>
                                     </div>
                                 </div>
@@ -594,7 +595,10 @@ function wizard(config) {
         },
         initWizard() {
             this.validateStep = this.validateStep.bind(this);
-            this.$nextTick(() => this.releaseWrapperHeight());
+            this.$nextTick(() => {
+                this.releaseWrapperHeight();
+                this.syncFormData();
+            });
             if (this.showSuccessModal) {
                 const modalEl = document.getElementById('successModal');
                 if (modalEl) {
@@ -602,6 +606,38 @@ function wizard(config) {
                     modal.show();
                 }
             }
+        },
+        syncFormData() {
+            const fields = [
+                'entity_name','transport_type','country_region','authority_name','authority_position',
+                'authority_email','authority_phone','entity_email','entity_phone','geo_distribution',
+                'has_situational_room_general','situational_room_locations','room_responsible_name',
+                'room_responsible_phone','room_responsible_email','entity_logo_path',
+                'has_situational_room','room_name','room_year','room_operates_24_7',
+                'continuous_monitoring','update_frequency','monitored_data_types',
+                'has_indicators','indicator_types','indicator_examples','indicators_standardized','indicators','dashboard_visualization',
+                'systems_used','integration_level','technologies_used','data_centralized','tech_data_real_time',
+                'langs_frameworks','has_public_api','api_documentation_url','metadata_automation','has_etl','etl_tools',
+                'electricity_status','internet_status','has_generator','bandwidth',
+                'shares_data','interop_standards','interop_standards_list','interop_limitations','interop_knowledge_level',
+                'backend_count','backend_level','frontend_count','frontend_level','database_count','database_level',
+                'fullstack_count','fullstack_level','cybersecurity_count','cybersecurity_level','training_availability',
+                'data_policies','governance_notes'
+            ];
+            fields.forEach(name => {
+                const el = document.querySelector(`[name="${name}"]`);
+                if (el) {
+                    this.formData[name] = el.value;
+                    if (el.tagName === 'SELECT' && el.selectedIndex >= 0) {
+                        this.formData[name + '_text'] = el.options[el.selectedIndex].text;
+                    }
+                }
+            });
+        },
+        getOptionText(selectName) {
+            const el = document.querySelector(`[name="${selectName}"]`);
+            if (!el || !el.options || el.selectedIndex < 0) return '';
+            return el.options[el.selectedIndex]?.text || '';
         },
         lockWrapperHeight() {
             const wrapper = this.$el.querySelector('.wizard-step-wrapper');
@@ -625,6 +661,7 @@ function wizard(config) {
         },
         prevStep() {
             if (this.currentStep > 1) {
+                this.syncFormData();
                 this.lockWrapperHeight();
                 this.transitionDirection = 'backward';
                 this.currentStep--;
@@ -635,6 +672,7 @@ function wizard(config) {
         nextStep() {
             if (this.validateStep()) {
                 if (this.currentStep < this.totalSteps) {
+                    this.syncFormData();
                     this.lockWrapperHeight();
                     this.transitionDirection = 'forward';
                     this.currentStep++;

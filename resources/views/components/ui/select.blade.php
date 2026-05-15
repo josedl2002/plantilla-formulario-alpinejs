@@ -24,6 +24,7 @@
         <select 
             name="{{ $name }}" 
             id="{{ $name }}" 
+            x-ref="{{ $name }}"
             class="form-select @error($errorKey) is-invalid @enderror"
             style="padding-right: 2.5rem;"
             @if($required) required @endif

@@ -28,6 +28,7 @@
         type="{{ $type }}" 
         name="{{ $name }}" 
         id="{{ $name }}" 
+        x-ref="{{ $name }}"
         class="form-control @error($errorKey) is-invalid @enderror" 
         @if($value) value="{{ old($name, $value) }}" @else value="{{ old($name) }}" @endif
         @if($placeholder) placeholder="{{ $placeholder }}" @endif

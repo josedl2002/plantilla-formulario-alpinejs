@@ -402,8 +402,9 @@ function dashboard() {
         connected: false,
         hasData: {{ $total > 0 ? 'true' : 'false' }},
         charts: {},
+        _pollTimer: null,
         _lastHash: null,
-        _eventSource: null,
+        _pollController: null,
 
         init() {
             const data = {
@@ -438,7 +439,7 @@ function dashboard() {
                     this.renderAllCharts(data);
                     this._lastHash = this._hashOf(data);
                 } catch (e) {}
-                this.initSSE();
+                this.initPolling();
             });
         },
 
@@ -599,12 +600,14 @@ function dashboard() {
             this.createBarFromMap('chartTraining', data.trainingAvailability);
         },
 
-        initSSE() {
-            this._eventSource = new EventSource('{{ route("dashboard.sse") }}');
-
-            this._eventSource.onmessage = (event) => {
+        initPolling() {
+            const controller = new AbortController();
+            this._pollController = controller;
+            const poll = async () => {
                 try {
-                    const data = JSON.parse(event.data);
+                    const res = await fetch('{{ route("dashboard.poll") }}', { signal: controller.signal });
+                    if (!res.ok) throw new Error();
+                    const data = await res.json();
                     this.connected = true;
                     this.updateCards(data);
                     const h = this._hashOf(data);
@@ -613,17 +616,17 @@ function dashboard() {
                         this.renderAllCharts(data);
                     }
                 } catch (e) {
-                    /* ignore parse errors */
+                    if (e.name === 'AbortError') return;
+                    this.connected = false;
                 }
             };
-
-            this._eventSource.onerror = () => {
-                this.connected = false;
-            };
+            poll();
+            this._pollTimer = setInterval(poll, 15000);
         },
 
         destroy() {
-            if (this._eventSource) this._eventSource.close();
+            if (this._pollTimer) clearInterval(this._pollTimer);
+            if (this._pollController) this._pollController.abort();
             Object.values(this.charts).forEach(function(c) { if (c) c.destroy(); });
             this.charts = {};
         }

@@ -19,5 +19,5 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
     Route::get('/resultados', [ResultadosController::class, 'index'])->name('resultados.index');
     Route::get('/exportar/csv', [ExportarController::class, 'csv'])->name('exportar.csv');
-    Route::get('/api/dashboard/sse', [SseController::class, 'stream'])->name('dashboard.sse');
+    Route::get('/api/dashboard/poll', [SseController::class, 'poll'])->name('dashboard.poll');
 });

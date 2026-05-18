@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Entity;
 use App\Models\TransportDiagnosticForm;
 use App\Services\Contracts\StatisticsServiceInterface;
 
@@ -113,7 +114,18 @@ class StatisticsService implements StatisticsServiceInterface
                 'Sí' => $model::where('data_policies', true)->count(),
                 'No' => $model::where('data_policies', false)->count(),
             ],
+
+            'pendingEntities' => Entity::where('active', true)
+                ->whereNotIn('name', $model::pluck('entity_name'))
+                ->count(),
         ];
+    }
+
+    public function pendingEntities(): int
+    {
+        return Entity::where('active', true)
+            ->whereNotIn('name', TransportDiagnosticForm::pluck('entity_name'))
+            ->count();
     }
 
     public function dashboard(): array

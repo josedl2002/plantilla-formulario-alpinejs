@@ -59,11 +59,19 @@
                 </div>
             </div>
         </div>
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm text-center py-3 h-100" aria-label="Entes faltantes">
+                <div class="card-body">
+                    <div class="display-6 fw-bold mb-1" style="color: #6F42C1" id="stat-pendientes">0</div>
+                    <small class="text-muted">Entes Faltantes</small>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div x-show="loading" x-cloak>
         <div class="row g-3 mb-4">
-            <template x-for="i in 4" :key="i">
+            <template x-for="i in 5" :key="i">
                 <div class="col-md-3 col-6">
                     <div class="card border-0 shadow-sm text-center py-3">
                         <div class="card-body">
@@ -428,6 +436,7 @@ function dashboard() {
                 talentLevels: @json($talentLevels),
                 trainingAvailability: @json($trainingAvailability),
                 dataPolicies: @json($dataPolicies),
+                pendingEntities: @json($pendingEntities ?? 0),
             };
 
             try {
@@ -444,7 +453,7 @@ function dashboard() {
         },
 
         _hashOf(d) {
-            return JSON.stringify({ t: d.total, tt: d.transportTypes, sr: d.situationalRoom, il: d.integrationLevels, uf: d.updateFrequencies, cm: d.continuousMonitoring, dc: d.dataCentralized, rt: d.techDataRealTime, hi: d.hasIndicators, is: d.indicatorsStandardized, pa: d.hasPublicApi, etl: d.hasEtl, sd: d.sharesData, iop: d.interopStandards, tc: d.talentCounts, tl: d.talentLevels, ta: d.trainingAvailability, dp: d.dataPolicies, sg: d.hasSituationalRoomGeneral, op: d.roomOperates24_7 });
+            return JSON.stringify({ t: d.total, tt: d.transportTypes, sr: d.situationalRoom, il: d.integrationLevels, uf: d.updateFrequencies, cm: d.continuousMonitoring, dc: d.dataCentralized, rt: d.techDataRealTime, hi: d.hasIndicators, is: d.indicatorsStandardized, pa: d.hasPublicApi, etl: d.hasEtl, sd: d.sharesData, iop: d.interopStandards, tc: d.talentCounts, tl: d.talentLevels, ta: d.trainingAvailability, dp: d.dataPolicies, sg: d.hasSituationalRoomGeneral, op: d.roomOperates24_7, pe: d.pendingEntities });
         },
 
         palette: {
@@ -458,12 +467,12 @@ function dashboard() {
             return Array.from({ length: n }, (_, i) => c[i % c.length]);
         },
 
-        updateCards(data) {
-            ['total', 'sala', 'monitoreo', 'centralizados'].forEach(id => {
+updateCards(data) {
+            ['total', 'sala', 'monitoreo', 'centralizados', 'pendientes'].forEach(id => {
                 const el = document.getElementById('stat-' + id);
                 if (!el) return;
-                const key = id === 'total' ? 'total' : id === 'sala' ? 'situationalRoom' : id === 'monitoreo' ? 'continuousMonitoring' : 'dataCentralized';
-                el.textContent = id === 'total' ? (data.total ?? 0) : (data[key]?.Sí ?? 0);
+                const key = id === 'total' ? 'total' : id === 'sala' ? 'situationalRoom' : id === 'monitoreo' ? 'continuousMonitoring' : id === 'centralizados' ? 'dataCentralized' : 'pendingEntities';
+                el.textContent = id === 'total' ? (data.total ?? 0) : (id === 'pendientes' ? (data.pendingEntities ?? 0) : (data[key]?.['Sí'] ?? 0));
             });
             document.getElementById('recent-count').textContent = (data.total ?? 0) + ' registros';
             this.updateTimestamp();

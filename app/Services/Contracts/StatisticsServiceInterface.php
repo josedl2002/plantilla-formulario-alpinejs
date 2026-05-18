@@ -8,4 +8,5 @@ interface StatisticsServiceInterface
 {
     public function aggregate(): array;
     public function dashboard(): array;
+    public function pendingEntities(): int;
 }

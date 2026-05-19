@@ -8,5 +8,5 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 interface ExportServiceInterface
 {
-    public function toCsv(): StreamedResponse;
+    public function toExcel(): StreamedResponse;
 }

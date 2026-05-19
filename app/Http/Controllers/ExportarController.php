@@ -1,18 +1,15 @@
 <?php
-
 declare(strict_types=1);
-
 namespace App\Http\Controllers;
-
 use App\Services\Contracts\ExportServiceInterface;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-
 class ExportarController extends Controller
 {
-    public function __construct(private readonly ExportServiceInterface $export) {}
-
+    public function __construct(
+        private readonly ExportServiceInterface $export
+    ) {}
     public function csv(): StreamedResponse
     {
-        return $this->export->toCsv();
+        return $this->export->toExcel();
     }
 }

@@ -14,6 +14,10 @@
     $errorKey = $errorKey ?? $name;
     $hasError = $errors->has($errorKey);
     $initialValue = old($name, $value ?? []);
+    if (is_string($initialValue) && $initialValue !== '') {
+        $decoded = json_decode($initialValue, true);
+        $initialValue = is_array($decoded) ? $decoded : [];
+    }
     $encodedValue = is_array($initialValue) ? json_encode($initialValue) : '[]';
 @endphp
 

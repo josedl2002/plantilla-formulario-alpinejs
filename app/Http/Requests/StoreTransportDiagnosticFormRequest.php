@@ -38,7 +38,7 @@ class StoreTransportDiagnosticFormRequest extends FormRequest
             // 2. Existencia de Sala Situacional
             'has_situational_room' => 'nullable|boolean',
             'room_name' => 'required_if:has_situational_room,1|nullable|string|max:255',
-            'room_year' => 'required_if:has_situational_room,1|nullable|integer|min:1990|max:2030',
+            'room_year' => 'required_if:has_situational_room,1|nullable|integer|min:1990|max:2100',
             'room_operates_24_7' => 'required_if:has_situational_room,1|nullable|boolean',
 
             // 3. Gestión y Seguimiento

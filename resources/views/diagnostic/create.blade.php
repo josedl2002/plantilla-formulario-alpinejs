@@ -2,6 +2,49 @@
 @section('title', 'Diagnóstico de Transporte')
 
 @section('content')
+@php
+$fieldSectionMap = [
+    'entity_name' => 1, 'transport_type' => 1, 'country_region' => 1,
+    'authority_name' => 1, 'authority_position' => 1, 'authority_email' => 1,
+    'authority_phone' => 1, 'entity_email' => 1, 'entity_phone' => 1,
+    'geo_distribution' => 1, 'has_situational_room_general' => 1,
+    'situational_room_locations' => 1, 'room_responsible_name' => 1,
+    'room_responsible_phone' => 1, 'room_responsible_email' => 1,
+    'entity_logo_path' => 1,
+
+    'has_situational_room' => 2, 'room_name' => 2, 'room_year' => 2,
+    'room_operates_24_7' => 2,
+
+    'continuous_monitoring' => 3, 'update_frequency' => 3,
+    'monitored_data_types' => 3,
+
+    'has_indicators' => 4, 'indicator_types' => 4, 'indicator_examples' => 4,
+    'indicators_standardized' => 4, 'indicators' => 4,
+    'dashboard_visualization' => 4,
+
+    'systems_used' => 5, 'integration_level' => 5, 'technologies_used' => 5,
+    'data_centralized' => 5, 'tech_data_real_time' => 5,
+    'langs_frameworks' => 5, 'has_public_api' => 5,
+    'api_documentation_url' => 5, 'metadata_automation' => 5,
+    'has_etl' => 5, 'etl_tools' => 5, 'electricity_status' => 5,
+    'internet_status' => 5, 'has_generator' => 5, 'bandwidth' => 5,
+
+    'shares_data' => 6, 'interop_standards' => 6,
+    'interop_standards_list' => 6, 'interop_limitations' => 6,
+    'interop_knowledge_level' => 6,
+
+    'backend_count' => 7, 'backend_level' => 7, 'frontend_count' => 7,
+    'frontend_level' => 7, 'database_count' => 7, 'database_level' => 7,
+    'fullstack_count' => 7, 'fullstack_level' => 7,
+    'cybersecurity_count' => 7, 'cybersecurity_level' => 7,
+    'training_availability' => 7,
+
+    'data_policies' => 8, 'governance_notes' => 8,
+];
+@endphp
+
+<script>window.__formConfig = @json(['fieldSectionMap' => $fieldSectionMap] + ($errors->any() ? ['serverErrors' => $errors->messages()] : []), JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);</script>
+
 <div class="row justify-content-center">
     <div class="col-lg-8 col-xl-7">
 
@@ -14,7 +57,7 @@
 
             <div x-data="wizard({
             totalSteps: 9,
-            currentStep: 1,
+            currentStep: {{ $errors->any() ? 9 : 1 }},
             hasRoom: {{ old('has_situational_room') == '1' ? 'true' : 'false' }},
             hasRoomGeneral: {{ old('has_situational_room_general') == '1' ? 'true' : 'false' }},
             hasIndicators: {{ old('has_indicators') == '1' ? 'true' : 'false' }},
@@ -23,6 +66,9 @@
             interopStandards: {{ old('interop_standards') == '1' ? 'true' : 'false' }},
             transitionDirection: 'forward',
             showSuccessModal: {{ session('registered_success') ? 'true' : 'false' }},
+            hasServerErrors: {{ $errors->any() ? 'true' : 'false' }},
+            serverErrors: window.__formConfig.serverErrors || {},
+            fieldSectionMap: window.__formConfig.fieldSectionMap,
             formData: {},
             steps: [
                 { id: 1, title: 'General', fields: ['entity_name','transport_type','country_region','authority_name','authority_position','authority_email','authority_phone','entity_email','entity_phone','geo_distribution','has_situational_room_general','situational_room_locations','room_responsible_name','room_responsible_phone','room_responsible_email','entity_logo_path'] },
@@ -453,6 +499,24 @@
                             <small class="text-muted">Verifique los datos antes de enviar</small>
                         </div>
                         <div class="card-body">
+                            <template x-if="hasServerErrors">
+                            <div class="alert alert-danger d-flex align-items-start gap-3 mb-4" role="alert">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0 mt-1" viewBox="0 0 16 16">
+                                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+                                </svg>
+                                <div>
+                                    <strong class="d-block mb-1">Errores de validación</strong>
+                                    <p class="mb-2 small">Corrija los siguientes errores antes de enviar:</p>
+                                    <ul class="mb-0 small">
+                                        <template x-for="(messages, field) in serverErrors" :key="field">
+                                            <template x-for="msg in messages" :key="msg">
+                                                <li><strong x-text="getFieldSectionName(field)"></strong>: <span x-text="msg"></span></li>
+                                            </template>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </div>
+                            </template>
                             <div class="alert alert-info d-flex align-items-start gap-3 mb-4" role="alert">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0 mt-1" viewBox="0 0 16 16">
                                     <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
@@ -592,6 +656,23 @@ function wizard(config) {
         },
         get progress() {
             return ((this.currentStep - 1) / (this.totalSteps - 1)) * 100;
+        },
+        get sectionsWithErrors() {
+            if (!this.serverErrors || !this.fieldSectionMap) return [];
+            const sections = [];
+            Object.keys(this.serverErrors).forEach(field => {
+                const sectionId = this.fieldSectionMap[field];
+                if (sectionId && !sections.includes(sectionId)) {
+                    sections.push(sectionId);
+                }
+            });
+            return sections;
+        },
+        getFieldSectionName(field) {
+            const sectionId = this.fieldSectionMap?.[field];
+            if (!sectionId) return '';
+            const step = this.steps.find(s => s.id === sectionId);
+            return step ? step.title : '';
         },
         initWizard() {
             this.validateStep = this.validateStep.bind(this);

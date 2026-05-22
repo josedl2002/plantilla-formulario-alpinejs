@@ -42,11 +42,12 @@
                     
                     <!-- Círculo indicador -->
                     <div class="wizard-dot rounded-circle d-flex align-items-center justify-content-center"
-                         :class="{
-                            'wizard-dot-completed': currentStep > {{ $stepNum }},
-                            'wizard-dot-active': currentStep === {{ $stepNum }},
-                            'wizard-dot-pending': currentStep < {{ $stepNum }}
-                         }"
+                          :class="{
+                             'wizard-dot-completed': currentStep > {{ $stepNum }},
+                             'wizard-dot-active': currentStep === {{ $stepNum }},
+                             'wizard-dot-pending': currentStep < {{ $stepNum }},
+                             'wizard-dot-error': sectionsWithErrors.includes({{ $stepNum }})
+                          }"
                          style="width: 28px; height: 28px; transition: all 0.3s ease;">
                         
                         <!-- Estado: completado (✓) -->
@@ -88,7 +89,8 @@
                       :class="{
                          'fw-600 text-primary': currentStep === {{ $stepNum }},
                          'fw-500 text-dark': currentStep > {{ $stepNum }},
-                         'fw-400 text-muted': currentStep < {{ $stepNum }}
+                         'fw-400 text-muted': currentStep < {{ $stepNum }},
+                         'text-danger': sectionsWithErrors.includes({{ $stepNum }})
                        }"
                       style="font-size: 0.7rem; white-space: nowrap; transition: all 0.3s ease;">
                     {{ $step['title'] ?? "Paso $stepNum" }}
@@ -151,6 +153,11 @@
 .wizard-dot-pending {
     background: white;
     border-color: #CBD5E1;
+}
+
+.wizard-dot-error {
+    background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%) !important;
+    border-color: #DC2626 !important;
 }
 
 .wizard-label {

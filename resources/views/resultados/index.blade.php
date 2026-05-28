@@ -1,11 +1,11 @@
 @extends('layouts.app')
-@section('title', 'Dashboard - Empresas de Pasajes')
+@section('title', 'Dashboard - SUVE Superficial')
 
 @section('content')
 <div class="py-3" x-data="dashboard()">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-            <h2 class="h4 fw-semibold mb-1">Dashboard de Empresas de Pasajes</h2>
+            <h2 class="h4 fw-semibold mb-1">Dashboard SUVE Superficial</h2>
             <p class="text-muted mb-0">Visualización agregada de los datos registrados</p>
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -38,18 +38,18 @@
             </div>
         </div>
         <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm text-center py-3 h-100" aria-label="Con soporte offline">
+            <div class="card border-0 shadow-sm text-center py-3 h-100" aria-label="Unidades de transporte">
                 <div class="card-body">
-                    <div class="display-6 fw-bold mb-1" style="color: #FD7E14" id="stat-offline">0</div>
-                    <small class="text-muted">Con Soporte Offline</small>
+                    <div class="display-6 fw-bold mb-1" style="color: #FD7E14" id="stat-units">0</div>
+                    <small class="text-muted">Unidades de Transporte</small>
                 </div>
             </div>
         </div>
         <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm text-center py-3 h-100" aria-label="Asistieron reunión">
+            <div class="card border-0 shadow-sm text-center py-3 h-100" aria-label="Equipos de cobro">
                 <div class="card-body">
-                    <div class="display-6 fw-bold mb-1" style="color: #20C997" id="stat-meeting">0</div>
-                    <small class="text-muted">Asistieron Reunión</small>
+                    <div class="display-6 fw-bold mb-1" style="color: #20C997" id="stat-equipos">0</div>
+                    <small class="text-muted">Equipos de Cobro</small>
                 </div>
             </div>
         </div>
@@ -85,12 +85,6 @@
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="tab-pago-btn" data-bs-toggle="tab" data-bs-target="#tab-pago" type="button" role="tab">Métodos de Pago</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tab-capacidades-btn" data-bs-toggle="tab" data-bs-target="#tab-capacidades" type="button" role="tab">Capacidades</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tab-participacion-btn" data-bs-toggle="tab" data-bs-target="#tab-participacion" type="button" role="tab">Participación</button>
                 </li>
             </ul>
 
@@ -146,16 +140,6 @@
                         <div class="col-md-6">
                             <div class="card border-0 shadow-sm">
                                 <div class="card-header bg-white border-bottom-0 pt-3">
-                                    <h6 class="fw-semibold mb-0" id="chart-title-pass-reg">Pasajeros Registrados</h6>
-                                </div>
-                                <div class="card-body">
-                                    <canvas id="chartRegisteredPassengers" height="220" role="img" aria-labelledby="chart-title-pass-reg"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-header bg-white border-bottom-0 pt-3">
                                     <h6 class="fw-semibold mb-0" id="chart-title-pass-daily">Pasajeros Diarios</h6>
                                 </div>
                                 <div class="card-body">
@@ -201,46 +185,6 @@
                     </div>
                 </div>
 
-                <div class="tab-pane fade" id="tab-capacidades" role="tabpanel">
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-header bg-white border-bottom-0 pt-3">
-                                    <h6 class="fw-semibold mb-0" id="chart-title-offline">Soporte Modo Offline</h6>
-                                </div>
-                                <div class="card-body">
-                                    <canvas id="chartOfflineSupport" height="220" role="img" aria-labelledby="chart-title-offline"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-header bg-white border-bottom-0 pt-3">
-                                    <h6 class="fw-semibold mb-0" id="chart-title-meeting">Asistencia a Reunión</h6>
-                                </div>
-                                <div class="card-body">
-                                    <canvas id="chartMeetingAttendance" height="220" role="img" aria-labelledby="chart-title-meeting"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="tab-pane fade" id="tab-participacion" role="tabpanel">
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-header bg-white border-bottom-0 pt-3">
-                                    <h6 class="fw-semibold mb-0" id="chart-title-attendees">Personas por Empresa</h6>
-                                </div>
-                                <div class="card-body">
-                                    <canvas id="chartAttendeeCounts" height="220" role="img" aria-labelledby="chart-title-attendees"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
             </div>
 
             <div class="card border-0 shadow-sm mt-3">
@@ -255,9 +199,10 @@
                                 <tr>
                                     <th scope="col">#</th>
                                     <th scope="col">Empresa</th>
+                                    <th scope="col">RIF</th>
                                     <th scope="col">Contacto</th>
                                     <th scope="col">Entradas</th>
-                                    <th scope="col">Asistió</th>
+                                    <th scope="col">Equipos</th>
                                     <th scope="col">Fecha</th>
                                 </tr>
                             </thead>
@@ -265,15 +210,16 @@
                                 @forelse($recent as $r)
                                 <tr>
                                     <td class="text-muted small">{{ $r->id }}</td>
-                                    <td class="fw-medium">{{ $r->company_name }}</td>
-                                    <td>{{ $r->contact_name ?? '—' }}</td>
-                                    <td>{{ $r->stateEntries->count() }}</td>
-                                    <td>{!! $r->meeting_attendance ? '<span class="badge bg-success">Sí</span>' : '<span class="badge bg-secondary">No</span>' !!}</td>
+                                    <td class="fw-medium">{{ $r->nombre_empresa }}</td>
+                                    <td>{{ $r->rif ?? '—' }}</td>
+                                    <td>{{ $r->contacto ?? '—' }}</td>
+                                    <td>{{ $r->empresaEstados->count() }}</td>
+                                    <td>{{ $r->equiposCobro->count() }}</td>
                                     <td><small class="text-muted">{{ $r->created_at->format('d/m/Y H:i') }}</small></td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">No hay registros aún.</td>
+                                    <td colspan="7" class="text-center text-muted py-4">No hay registros aún.</td>
                                 </tr>
                                 @endforelse
                             </tbody>
@@ -291,7 +237,7 @@
                 <path d="M0 2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V2zm8.5 2.5a.5.5 0 0 0-1 0v3.793L5.354 6.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 8.293V4.5z"/>
             </svg>
             <h5 class="text-muted mt-3 mb-1">No hay datos disponibles</h5>
-            <p class="text-muted small mb-3">Complete al menos un formulario de empresa de pasajes para visualizar los resultados.</p>
+            <p class="text-muted small mb-3">Complete al menos un formulario de empresa de transporte para visualizar los resultados.</p>
             <a href="{{ route('empresa-pasaje.create') }}" class="btn btn-primary btn-sm">Ir al formulario</a>
         </div>
     </template>
@@ -314,20 +260,15 @@ function dashboard() {
             const data = {
                 total: {{ $total }},
                 totalStateEntries: {{ $totalStateEntries }},
-                totalOfflineEntries: {{ $totalOfflineEntries }},
-                totalMeetingAttendance: {{ $totalMeetingAttendance }},
+                totalEquipos: {{ $totalEquipos }},
                 companiesPerState: @json($companiesPerState),
                 entriesPerCompany: @json($entriesPerCompany),
                 transportUnitsPerCompany: @json($transportUnitsPerCompany),
                 linesPerCompany: @json($linesPerCompany),
-                registeredPassengersPerCompany: @json($registeredPassengersPerCompany),
                 dailyPassengersPerCompany: @json($dailyPassengersPerCompany),
                 paymentQr: @json($paymentQr),
                 paymentBluetooth: @json($paymentBluetooth),
                 paymentNfc: @json($paymentNfc),
-                offlineSupport: @json($offlineSupport),
-                meetingAttendance: @json($meetingAttendance),
-                attendeeCounts: @json($attendeeCounts),
             };
 
             try { this.updateCards(data); } catch (e) {}
@@ -346,9 +287,8 @@ function dashboard() {
                 t: d.total, te: d.totalStateEntries,
                 cps: d.companiesPerState, epc: d.entriesPerCompany,
                 tupc: d.transportUnitsPerCompany, lpc: d.linesPerCompany,
-                rppc: d.registeredPassengersPerCompany, dppc: d.dailyPassengersPerCompany,
+                dppc: d.dailyPassengersPerCompany,
                 pq: d.paymentQr, pb: d.paymentBluetooth, pn: d.paymentNfc,
-                os: d.offlineSupport, ma: d.meetingAttendance, ac: d.attendeeCounts
             });
         },
 
@@ -364,10 +304,10 @@ function dashboard() {
         },
 
         updateCards(data) {
-            ['total', 'entries', 'offline', 'meeting'].forEach(id => {
+            ['total', 'entries', 'units', 'equipos'].forEach(id => {
                 const el = document.getElementById('stat-' + id);
                 if (!el) return;
-                const key = id === 'total' ? 'total' : id === 'entries' ? 'totalStateEntries' : id === 'offline' ? 'totalOfflineEntries' : 'totalMeetingAttendance';
+                const key = id === 'total' ? 'total' : id === 'entries' ? 'totalStateEntries' : id === 'units' ? 'transportUnits' : 'totalEquipos';
                 el.textContent = data[key] ?? 0;
             });
             const countEl = document.getElementById('recent-count');
@@ -449,20 +389,16 @@ function dashboard() {
             this.createBarFromMap('chartEntriesPerCompany', data.entriesPerCompany);
             this.createBarFromMap('chartTransportUnits', data.transportUnitsPerCompany);
             this.createBarFromMap('chartAffiliatedLines', data.linesPerCompany);
-            this.createBarFromMap('chartRegisteredPassengers', data.registeredPassengersPerCompany);
 
             if (data.dailyPassengersPerCompany) {
                 const labels = Object.keys(data.dailyPassengersPerCompany);
-                const vals = Object.values(data.dailyPassengersPerCompany);
+                const vals = Object.values(data.dailyPassengersPerCompany).map(Number);
                 if (vals.some(v => v)) this.createBar('chartDailyPassengers', labels, vals);
             }
 
             this.createPieFromMap('chartPaymentQr', data.paymentQr);
             this.createPieFromMap('chartPaymentBluetooth', data.paymentBluetooth);
             this.createPieFromMap('chartPaymentNfc', data.paymentNfc);
-            this.createPieFromMap('chartOfflineSupport', data.offlineSupport);
-            this.createPieFromMap('chartMeetingAttendance', data.meetingAttendance);
-            this.createBarFromMap('chartAttendeeCounts', data.attendeeCounts);
         },
 
         initSSE() {

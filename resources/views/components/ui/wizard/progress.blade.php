@@ -13,7 +13,7 @@
      :aria-valuetext="`Paso ${currentStep} de ${totalSteps}: ${steps[currentStep - 1]?.title || 'Actual'}`">
 
     <!-- Contenedor de indicadores y barra -->
-    <div class="wizard-indicators-wrapper position-relative mb-3">
+    <div class="wizard-indicators-wrapper position-relative mb-0">
         
         <!-- Barra de progreso (track + fill) -->
         <div class="wizard-progress-bar position-absolute start-0 end-0" style="top: 50%; transform: translateY(14px);">
@@ -70,33 +70,6 @@
                 </div>
             @endforeach
         </div>
-    </div>
-
-    <!-- Labels de las Fases -->
-    <div class="wizard-labels d-flex justify-content-between mt-2">
-        @foreach($steps as $index => $step)
-            @php 
-                $stepNum = $index + 1;
-            @endphp
-            <div class="text-center flex-fill" 
-                 @if($stepNum < $total)
-                 role="button" tabindex="0"
-@click="if({{ $stepNum }} < currentStep) { currentStep = {{ $stepNum }}; }"
-                  @keydown.enter="if({{ $stepNum }} < currentStep) { currentStep = {{ $stepNum }}; }"
-                 @endif
-                 :style="cursor = '{{ $stepNum }}' < currentStep ? 'pointer' : 'default'">
-                <span class="wizard-label d-inline-block"
-                      :class="{
-                         'fw-600 text-primary': currentStep === {{ $stepNum }},
-                         'fw-500 text-dark': currentStep > {{ $stepNum }},
-                         'fw-400 text-muted': currentStep < {{ $stepNum }},
-                         'text-danger': sectionsWithErrors.includes({{ $stepNum }})
-                       }"
-                      style="font-size: 0.7rem; white-space: nowrap; transition: all 0.3s ease;">
-                    {{ $step['title'] ?? "Paso $stepNum" }}
-                </span>
-            </div>
-        @endforeach
     </div>
 
 <!-- Texto accesible para screen readers -->

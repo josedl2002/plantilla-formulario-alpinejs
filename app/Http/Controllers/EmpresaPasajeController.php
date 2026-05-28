@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\GuardarEmpresaPasajeRequest;
-use App\Models\EmpresaPasaje;
+use App\Models\EncuestaEmpresa;
 use Illuminate\Http\RedirectResponse;
 
 class EmpresaPasajeController extends Controller
@@ -27,21 +27,37 @@ class EmpresaPasajeController extends Controller
     {
         $data = $request->validated();
 
-        $booleanFields = ['payment_qr', 'payment_bluetooth', 'payment_nfc', 'supports_offline'];
         $stateEntries = $data['state_entries'];
         unset($data['state_entries']);
 
+        $equipos = $data['equipos'] ?? [];
+        unset($data['equipos']);
+
+        $booleanFields = ['metodo_qr', 'metodo_bluetooth', 'metodo_nfc'];
         foreach ($stateEntries as &$entry) {
             foreach ($booleanFields as $field) {
-                $entry[$field] = filter_var($entry[$field] ?? false, FILTER_VALIDATE_BOOLEAN);
+                if (isset($entry[$field])) {
+                    $entry[$field] = filter_var($entry[$field], FILTER_VALIDATE_BOOLEAN);
+                }
             }
         }
         unset($entry);
 
-        $form = EmpresaPasaje::create($data);
+        $form = EncuestaEmpresa::create($data);
 
         foreach ($stateEntries as $entry) {
-            $form->stateEntries()->create($entry);
+            $rutas = $entry['rutas'] ?? [];
+            unset($entry['rutas']);
+
+            $stateEntry = $form->empresaEstados()->create($entry);
+
+            foreach ($rutas as $ruta) {
+                $stateEntry->rutas()->create($ruta);
+            }
+        }
+
+        foreach ($equipos as $equipo) {
+            $form->equiposCobro()->create($equipo);
         }
 
         session()->flash('registered_success', true);

@@ -4,124 +4,93 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\EmpresaPasaje;
-use App\Models\EntradaEstado;
+use App\Models\EncuestaEmpresa;
+use App\Models\EmpresaEstado;
+use App\Models\EquipoCobro;
 use App\Services\Contracts\StatisticsServiceInterface;
 
 class StatisticsService implements StatisticsServiceInterface
 {
     public function aggregate(): array
     {
-        $totalCompanies = EmpresaPasaje::count();
+        $totalCompanies = EncuestaEmpresa::count();
 
-        $companiesPerState = EntradaEstado::selectRaw('state, COUNT(*) as count')
-            ->groupBy('state')
+        $companiesPerState = EmpresaEstado::selectRaw('estado_presencia, COUNT(DISTINCT encuesta_empresa_id) as count')
+            ->groupBy('estado_presencia')
             ->orderByDesc('count')
-            ->pluck('count', 'state');
+            ->pluck('count', 'estado_presencia');
 
-        $entriesPerCompany = EmpresaPasaje::withCount('stateEntries')
+        $entriesPerCompany = EncuestaEmpresa::withCount('empresaEstados')
             ->get()
-            ->pluck('state_entries_count', 'company_name')
+            ->pluck('empresa_estados_count', 'nombre_empresa')
             ->sortDesc();
 
-        $transportUnits = EntradaEstado::selectRaw('COALESCE(SUM(transport_units), 0) as total')
+        $transportUnits = EmpresaEstado::selectRaw('COALESCE(SUM(unidades_transporte), 0) as total')
             ->value('total');
 
-        $transportUnitsPerCompany = EmpresaPasaje::withSum('stateEntries', 'transport_units')
+        $transportUnitsPerCompany = EncuestaEmpresa::withSum('empresaEstados', 'unidades_transporte')
             ->get()
-            ->pluck('state_entries_sum_transport_units', 'company_name')
+            ->pluck('empresa_estados_sum_unidades_transporte', 'nombre_empresa')
             ->map(fn($v) => (int) $v)
             ->filter(fn($v) => $v > 0)
             ->sortDesc();
 
-        $affiliatedLines = EntradaEstado::selectRaw('COALESCE(SUM(CAST(affiliated_lines AS INTEGER)), 0) as total')
-            ->whereNotNull('affiliated_lines')
-            ->where('affiliated_lines', '!=', 'N/A')
+        $affiliatedLines = EmpresaEstado::selectRaw('COALESCE(SUM(lineas_afiliadas), 0) as total')
+            ->whereNotNull('lineas_afiliadas')
             ->value('total');
 
-        $linesPerCompany = EmpresaPasaje::withSum('stateEntries', 'registered_passengers')
+        $linesPerCompany = EncuestaEmpresa::withSum('empresaEstados', 'lineas_afiliadas')
             ->get()
-            ->pluck('state_entries_sum_registered_passengers', 'company_name')
+            ->pluck('empresa_estados_sum_lineas_afiliadas', 'nombre_empresa')
             ->map(fn($v) => (int) $v)
             ->filter(fn($v) => $v > 0)
             ->sortDesc();
 
-        $registeredPassengersTotal = EntradaEstado::selectRaw('COALESCE(SUM(registered_passengers), 0) as total')
-            ->value('total');
-
-        $registeredPassengersPerCompany = EmpresaPasaje::withSum('stateEntries', 'registered_passengers')
-            ->get()
-            ->pluck('state_entries_sum_registered_passengers', 'company_name')
-            ->map(fn($v) => (int) $v)
-            ->filter(fn($v) => $v > 0)
-            ->sortDesc();
-
-        $dailyPassengersPerCompany = EntradaEstado::selectRaw('company_name, daily_passengers')
-            ->join('empresas_pasajes', 'entradas_estados.passenger_company_form_id', '=', 'empresas_pasajes.id')
-            ->whereNotNull('daily_passengers')
-            ->where('daily_passengers', '!=', '')
-            ->pluck('daily_passengers', 'company_name');
+        $dailyPassengersPerCompany = EmpresaEstado::selectRaw('encuesta_empresas.nombre_empresa, SUM(COALESCE(empresa_estados.pasajeros_diarios, 0)) as total')
+            ->join('encuesta_empresas', 'empresa_estados.encuesta_empresa_id', '=', 'encuesta_empresas.id')
+            ->whereNotNull('empresa_estados.pasajeros_diarios')
+            ->groupBy('encuesta_empresas.nombre_empresa')
+            ->pluck('total', 'encuesta_empresas.nombre_empresa');
 
         $paymentQr = [
-            'Sí' => EntradaEstado::where('payment_qr', true)->count(),
-            'No' => EntradaEstado::where('payment_qr', false)->count(),
+            'Sí' => EmpresaEstado::where('metodo_qr', true)->count(),
+            'No' => EmpresaEstado::where('metodo_qr', false)->count(),
         ];
 
         $paymentBluetooth = [
-            'Sí' => EntradaEstado::where('payment_bluetooth', true)->count(),
-            'No' => EntradaEstado::where('payment_bluetooth', false)->count(),
+            'Sí' => EmpresaEstado::where('metodo_bluetooth', true)->count(),
+            'No' => EmpresaEstado::where('metodo_bluetooth', false)->count(),
         ];
 
         $paymentNfc = [
-            'Sí' => EntradaEstado::where('payment_nfc', true)->count(),
-            'No' => EntradaEstado::where('payment_nfc', false)->count(),
+            'Sí' => EmpresaEstado::where('metodo_nfc', true)->count(),
+            'No' => EmpresaEstado::where('metodo_nfc', false)->count(),
         ];
 
-        $offlineSupport = [
-            'Sí' => EntradaEstado::where('supports_offline', true)->count(),
-            'No' => EntradaEstado::where('supports_offline', false)->count(),
-        ];
-
-        $meetingAttendance = [
-            'Sí' => EmpresaPasaje::where('meeting_attendance', true)->count(),
-            'No' => EmpresaPasaje::where('meeting_attendance', false)->count(),
-        ];
-
-        $attendeeCounts = EmpresaPasaje::selectRaw('company_name, attendee_count')
-            ->whereNotNull('attendee_count')
-            ->where('attendee_count', '>', 0)
-            ->pluck('attendee_count', 'company_name');
-
-        $totalStateEntries = EntradaEstado::count();
-        $totalOfflineEntries = EntradaEstado::where('supports_offline', true)->count();
+        $totalStateEntries = EmpresaEstado::count();
+        $totalEquipos = EquipoCobro::count();
 
         return [
             'total' => $totalCompanies,
             'totalStateEntries' => $totalStateEntries,
-            'totalOfflineEntries' => $totalOfflineEntries,
-            'totalMeetingAttendance' => $meetingAttendance['Sí'],
+            'totalEquipos' => $totalEquipos,
             'companiesPerState' => $companiesPerState,
             'entriesPerCompany' => $entriesPerCompany,
             'transportUnits' => $transportUnits,
             'transportUnitsPerCompany' => $transportUnitsPerCompany,
             'affiliatedLines' => $affiliatedLines,
             'linesPerCompany' => $linesPerCompany,
-            'registeredPassengersTotal' => $registeredPassengersTotal,
-            'registeredPassengersPerCompany' => $registeredPassengersPerCompany,
             'dailyPassengersPerCompany' => $dailyPassengersPerCompany,
             'paymentQr' => $paymentQr,
             'paymentBluetooth' => $paymentBluetooth,
             'paymentNfc' => $paymentNfc,
-            'offlineSupport' => $offlineSupport,
-            'meetingAttendance' => $meetingAttendance,
-            'attendeeCounts' => $attendeeCounts,
         ];
     }
 
     public function dashboard(): array
     {
         return array_merge($this->aggregate(), [
-            'recent' => EmpresaPasaje::with('stateEntries')->latest()->take(10)->get(),
+            'recent' => EncuestaEmpresa::with('empresaEstados')->latest()->take(10)->get(),
         ]);
     }
 

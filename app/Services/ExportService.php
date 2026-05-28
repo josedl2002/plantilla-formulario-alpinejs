@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\EmpresaPasaje;
+use App\Models\EncuestaEmpresa;
 use App\Services\Contracts\ExportServiceInterface;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -12,15 +12,17 @@ class ExportService implements ExportServiceInterface
 {
     public function toExcel(): StreamedResponse
     {
-        $forms = EmpresaPasaje::with('stateEntries')->get();
+        $forms = EncuestaEmpresa::with(['empresaEstados.rutas', 'equiposCobro'])->get();
 
         $headers = [
-            'Empresa', 'Contacto', 'Teléfono',
-            'Estado', 'Unidades Transporte', 'Líneas Afiliadas',
-            'Pasajeros Registrados', 'Pasajeros Diarios',
+            'Nombre Empresa', 'RIF', 'Nombre Comercial',
+            'Contacto', 'Teléfono', 'Correo Electrónico',
+            'Estado', 'Líneas Afiliadas', 'Unidades Transporte',
+            'Pasajeros Diarios',
             'Pago QR', 'Pago Bluetooth', 'Pago NFC',
-            'Soporta Offline', 'Descripción',
-            'Observaciones', 'Asistió Reunión', 'Cant. Personas',
+            'Rutas', 'Equipos de Cobro',
+            'Propuesta de Comunicación',
+            'Observaciones',
             'Fecha Registro',
         ];
 
@@ -30,39 +32,49 @@ class ExportService implements ExportServiceInterface
             fputcsv($output, $headers, ';');
 
             foreach ($forms as $form) {
-                $entries = $form->stateEntries;
+                $entries = $form->empresaEstados;
 
                 if ($entries->isEmpty()) {
+                    $equiposStr = $form->equiposCobro->map(fn($e) => "{$e->marca} {$e->modelo} (Serie:{$e->numero_serie})")->implode('; ');
+
                     fputcsv($output, [
-                        $form->company_name,
-                        $form->contact_name,
-                        $form->contact_phone,
-                        '', '', '', '', '',
-                        '', '', '', '', '',
-                        $form->observations,
-                        $form->meeting_attendance ? 'Sí' : 'No',
-                        $form->attendee_count,
+                        $form->nombre_empresa,
+                        $form->rif,
+                        $form->nombre_comercial,
+                        $form->contacto,
+                        $form->telefono,
+                        $form->correo_electronico,
+                        '', '', '', '',
+                        '', '', '',
+                        '',
+                        $equiposStr,
+                        $form->propuesta_comunicacion,
+                        $form->observacion,
                         $form->created_at?->format('d/m/Y H:i'),
                     ], ';');
                 } else {
                     foreach ($entries as $entry) {
+                        $rutasStr = $entry->rutas->map(fn($r) => "{$r->nombre_codigo}: {$r->origen}->{$r->destino}")->implode('; ');
+                        $equiposStr = $form->equiposCobro->map(fn($e) => "{$e->marca} {$e->modelo} (Serie:{$e->numero_serie})")->implode('; ');
+
                         fputcsv($output, [
-                            $form->company_name,
-                            $form->contact_name,
-                            $form->contact_phone,
-                            $entry->state,
-                            $entry->transport_units,
-                            $entry->affiliated_lines,
-                            $entry->registered_passengers,
-                            $entry->daily_passengers,
-                            $entry->payment_qr ? 'Sí' : 'No',
-                            $entry->payment_bluetooth ? 'Sí' : 'No',
-                            $entry->payment_nfc ? 'Sí' : 'No',
-                            $entry->supports_offline ? 'Sí' : 'No',
-                            $entry->description,
-                            $form->observations,
-                            $form->meeting_attendance ? 'Sí' : 'No',
-                            $form->attendee_count,
+                            $form->nombre_empresa,
+                            $form->rif,
+                            $form->nombre_comercial,
+                            $form->contacto,
+                            $form->telefono,
+                            $form->correo_electronico,
+                            $entry->estado_presencia,
+                            $entry->lineas_afiliadas,
+                            $entry->unidades_transporte,
+                            $entry->pasajeros_diarios,
+                            $entry->metodo_qr ? 'Sí' : 'No',
+                            $entry->metodo_bluetooth ? 'Sí' : 'No',
+                            $entry->metodo_nfc ? 'Sí' : 'No',
+                            $rutasStr,
+                            $equiposStr,
+                            $form->propuesta_comunicacion,
+                            $form->observacion,
                             $form->created_at?->format('d/m/Y H:i'),
                         ], ';');
                     }
@@ -74,7 +86,7 @@ class ExportService implements ExportServiceInterface
 
         return response()->stream($callback, 200, [
             'Content-Type' => 'text/csv; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="empresas_pasajes_' . now()->format('Y-m-d') . '.csv"',
+            'Content-Disposition' => 'attachment; filename="encuesta_suve_' . now()->format('Y-m-d') . '.csv"',
         ]);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EncuestaEmpresa extends Model
 {
@@ -12,26 +13,23 @@ class EncuestaEmpresa extends Model
     protected $table = 'encuesta_empresas';
 
     protected $fillable = [
-        'empresa',
+        'nombre_empresa',
+        'rif',
+        'nombre_comercial',
         'contacto',
         'telefono',
-        'descripcion_basica',
-        'maneja_offline',
+        'correo_electronico',
         'observacion',
-        'asistencia_reunion',
-        'cantidad_personas',
+        'propuesta_comunicacion',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'cantidad_personas' => 'integer',
-            'maneja_offline' => 'boolean',
-        ];
-    }
-
-    public function empresaEstados(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function empresaEstados(): HasMany
     {
         return $this->hasMany(EmpresaEstado::class, 'encuesta_empresa_id');
+    }
+
+    public function equiposCobro(): HasMany
+    {
+        return $this->hasMany(EquipoCobro::class, 'encuesta_empresa_id');
     }
 }

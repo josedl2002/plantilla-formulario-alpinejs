@@ -4,6 +4,8 @@
 @section('content')
 <script>window.__formConfig = @json(['serverErrors' => $errors->any() ? $errors->messages() : []], JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);</script>
 <script>window.__estados = @json($states, JSON_UNESCAPED_UNICODE);</script>
+<script>window.__oldStateEntries = @json(old('state_entries', []), JSON_UNESCAPED_UNICODE);</script>
+<script>window.__oldEquipos = @json(old('equipos', []), JSON_UNESCAPED_UNICODE);</script>
 
 <div class="row justify-content-center">
     <div class="col-lg-10 col-xl-9">
@@ -66,7 +68,7 @@
                                     <x-ui.input name="nombre_empresa" label="Nombre de la Empresa / Razón Social" placeholder="Ej: Transportes XYZ C.A." required />
                                 </div>
                                 <div class="col-md-6">
-                                    <x-ui.input name="rif" label="RIF" placeholder="J-00000000-0" maxlength="20" required />
+                                    <x-ui.input name="rif" label="RIF" placeholder="J-00000000-0" maxlength="20" required oninput="this.value = this.value.toUpperCase().replace(/[^JjVvEePp\-0-9]/g, '')" />
                                 </div>
                                 <div class="col-md-6">
                                     <x-ui.input name="nombre_comercial" label="Nombre Comercial / Línea de Transporte" placeholder="Nombre comercial" />
@@ -259,7 +261,21 @@
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2Z"/></svg>
                                 Agregar Equipo
                             </button>
-                            <div class="small text-muted mt-2">Inventario de Unidades de Transporte y Transportistas deben ser remitidos al correo: <strong>cnieves@mppt.gob.ve</strong></div>
+
+                            <div class="alert alert-info mt-4 mb-0" role="alert">
+                                <div class="d-flex align-items-start gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0 mt-1" viewBox="0 0 16 16">
+                                        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                                    </svg>
+                                    <div>
+                                        <strong>Instrucciones adicionales</strong>
+                                        <ul class="mb-0 mt-1 small">
+                                            <li><strong>Inventario de Unidades de Transporte</strong> — debe ser remitido de forma obligatoria al correo: <a href="mailto:cnieves@mppt.gob.ve" class="text-decoration-underline">cnieves@mppt.gob.ve</a> con Placa, Marca, Modelo, Año, Tipo, Capacidad y Estado operativo.</li>
+                                            <li class="mt-1"><strong>Transportistas (conductores)</strong> — debe ser remitido de forma obligatoria al correo: <a href="mailto:cnieves@mppt.gob.ve" class="text-decoration-underline">cnieves@mppt.gob.ve</a> con Cédula, Nombres, Teléfono, Licencia y Placas asignadas.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -311,6 +327,22 @@
                                     <span class="small">Revise la información a continuación. Una vez enviado, no podrá modificar los datos.</span>
                                 </div>
                             </div>
+
+                            <template x-if="hasServerErrors">
+                                <div class="alert alert-danger d-flex align-items-start gap-3 mb-4" role="alert">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0 mt-1" viewBox="0 0 16 16">
+                                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+                                    </svg>
+                                    <div>
+                                        <strong>Errores de validación</strong>
+                                        <ul class="mb-0 mt-1 small">
+                                            <template x-for="(messages, field) in serverErrors" :key="field">
+                                                <li><strong x-text="fieldLabels[field] || field"></strong>: <span x-text="messages.join(', ')"></span></li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </template>
 
                             <div class="row g-4">
                                 <div class="col-md-6">
@@ -437,6 +469,18 @@
 function wizard(config) {
     return {
         ...config,
+        fieldLabels: {
+            nombre_empresa: 'Nombre de la Empresa / Razón Social',
+            rif: 'RIF',
+            nombre_comercial: 'Nombre Comercial / Línea de Transporte',
+            contacto: 'Persona de Contacto',
+            telefono: 'Teléfono de Contacto',
+            correo_electronico: 'Correo Electrónico',
+            observacion: 'Observaciones',
+            propuesta_comunicacion: 'Propuesta de Comunicación',
+            state_entries: 'Entradas por Estado',
+            equipos: 'Equipos de Cobro',
+        },
         get enterFrom() {
             return this.transitionDirection === 'forward' ? 'anim-from-right' : 'anim-from-left';
         },
@@ -447,6 +491,22 @@ function wizard(config) {
             return ((this.currentStep - 1) / (this.totalSteps - 1)) * 100;
         },
         initWizard() {
+            if (window.__oldStateEntries && window.__oldStateEntries.length > 0) {
+                this.selectedStates = window.__oldStateEntries.map(e => e.estado_presencia);
+                this.stateEntries = window.__oldStateEntries.map(e => ({
+                    estado_presencia: e.estado_presencia,
+                    lineas_afiliadas: e.lineas_afiliadas || '',
+                    unidades_transporte: e.unidades_transporte || '',
+                    pasajeros_diarios: e.pasajeros_diarios || '',
+                    metodo_qr: e.metodo_qr === '1' || e.metodo_qr === true,
+                    metodo_bluetooth: e.metodo_bluetooth === '1' || e.metodo_bluetooth === true,
+                    metodo_nfc: e.metodo_nfc === '1' || e.metodo_nfc === true,
+                    rutas: e.rutas || []
+                }));
+            }
+            if (window.__oldEquipos && window.__oldEquipos.length > 0) {
+                this.equipos = window.__oldEquipos;
+            }
             this.$nextTick(() => {
                 this.releaseWrapperHeight();
                 this.syncFormData();
@@ -585,6 +645,46 @@ function wizard(config) {
                         showToast('Campos requeridos', 'Debe seleccionar al menos un estado', 'warning');
                     }
                     return false;
+                }
+                return true;
+            }
+            if (this.currentStep === 2) {
+                if (this.selectedStates.length === 0) {
+                    if (window.showToast) {
+                        showToast('Campos requeridos', 'Debe seleccionar al menos un estado en el paso anterior', 'warning');
+                    }
+                    return false;
+                }
+                let valid = true;
+                this.selectedStates.forEach((state, idx) => {
+                    const entry = this.stateEntries[idx];
+                    if (entry) {
+                        ['lineas_afiliadas', 'unidades_transporte', 'pasajeros_diarios'].forEach(f => {
+                            const el = document.querySelector(`[name="state_entries[${idx}][${f}]"]`);
+                            if (el) el.classList.remove('is-invalid');
+                        });
+                    }
+                });
+                return valid;
+            }
+            if (this.currentStep === 3) {
+                if (this.equipos.length > 0) {
+                    let valid = true;
+                    this.equipos.forEach((eq, idx) => {
+                        ['marca', 'modelo', 'numero_serie'].forEach(f => {
+                            const el = document.querySelector(`[name="equipos[${idx}][${f}]"]`);
+                            if (!eq[f] || !eq[f].trim()) {
+                                if (el) el.classList.add('is-invalid');
+                                valid = false;
+                            } else {
+                                if (el) el.classList.remove('is-invalid');
+                            }
+                        });
+                    });
+                    if (!valid && window.showToast) {
+                        showToast('Campos requeridos', 'Complete marca, modelo y número de serie en todos los equipos', 'warning');
+                    }
+                    return valid;
                 }
                 return true;
             }

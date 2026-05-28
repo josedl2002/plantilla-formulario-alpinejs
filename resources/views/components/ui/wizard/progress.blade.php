@@ -13,7 +13,7 @@
      :aria-valuetext="`Paso ${currentStep} de ${totalSteps}: ${steps[currentStep - 1]?.title || 'Actual'}`">
 
     <!-- Contenedor de indicadores y barra -->
-    <div class="wizard-indicators-wrapper position-relative mb-0">
+    <div class="wizard-indicators-wrapper position-relative mb-3">
         
         <!-- Barra de progreso (track + fill) -->
         <div class="wizard-progress-bar position-absolute start-0 end-0" style="top: 50%; transform: translateY(14px);">
@@ -71,6 +71,9 @@
             @endforeach
         </div>
     </div>
+
+    <!-- Aqui estuvo el Labels de las Fases -->
+
 
 <!-- Texto accesible para screen readers -->
     <div class="visually-hidden" x-text="`Paso ${currentStep} de ${totalSteps}: ${steps[currentStep - 1]?.title || 'Actual'}`"></div>

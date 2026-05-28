@@ -17,7 +17,7 @@
     @stack('styles')
 </head>
 <body class="bg-white text-text d-flex flex-column min-vh-100 font-sans" 
-      style="background-image: url('{{ asset('storage/images/fondo.png') }}'); 
+      style="background-image: url('{{ asset('images/fondo.png') }}'); 
              background-size: cover; 
              background-position: center; 
              background-repeat: no-repeat;
@@ -27,13 +27,13 @@
         <div class="container">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <a href="{{ route('diagnostic.create') }}" class="text-decoration-none d-flex align-items-center">
-                    <img src="{{ asset('storage/images/logo.png') }}" alt="Logo Ministerio" class="img-fluid d-none d-md-block" style="max-width: 260px;">
-                    <img src="{{ asset('storage/images/logo.png') }}" alt="Logo Ministerio" class="img-fluid d-md-none" style="max-width: 150px;">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo Ministerio" class="img-fluid d-none d-md-block" style="max-width: 260px;">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo Ministerio" class="img-fluid d-md-none" style="max-width: 150px;">
                 </a>
                 <div class="d-flex align-items-center gap-2">
                     <a href="{{ route('diagnostic.create') }}" class="text-decoration-none d-flex align-items-center">
-                        <img src="{{ asset('storage/images/logo2.png') }}" alt="Logo Gran Misión Transporte" class="img-fluid d-none d-md-block" style="max-width: 120px;">
-                        <img src="{{ asset('storage/images/logo2.png') }}" alt="Logo Gran Misión Transporte" class="img-fluid d-md-none" style="max-width: 85px;">
+                        <img src="{{ asset('images/logo2.png') }}" alt="Logo Gran Misión Transporte" class="img-fluid d-none d-md-block" style="max-width: 120px;">
+                        <img src="{{ asset('images/logo2.png') }}" alt="Logo Gran Misión Transporte" class="img-fluid d-md-none" style="max-width: 85px;">
                     </a>
                     @auth
                         @unless(request()->routeIs('diagnostic.*'))

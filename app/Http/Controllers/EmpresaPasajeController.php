@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StorePassengerCompanyFormRequest;
-use App\Models\PassengerCompanyForm;
+use App\Http\Requests\GuardarEmpresaPasajeRequest;
+use App\Models\EmpresaPasaje;
 use Illuminate\Http\RedirectResponse;
 
-class PassengerCompanyFormController extends Controller
+class EmpresaPasajeController extends Controller
 {
     public function create(): \Illuminate\View\View
     {
@@ -20,17 +20,17 @@ class PassengerCompanyFormController extends Controller
             'Táchira', 'Trujillo', 'Yaracuy', 'Zulia',
         ];
 
-        return view('passenger-company.create', compact('states'));
+        return view('empresa-pasaje.create', compact('states'));
     }
 
-    public function store(StorePassengerCompanyFormRequest $request): RedirectResponse
+    public function store(GuardarEmpresaPasajeRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
+        $booleanFields = ['payment_qr', 'payment_bluetooth', 'payment_nfc', 'supports_offline'];
         $stateEntries = $data['state_entries'];
         unset($data['state_entries']);
 
-        $booleanFields = ['payment_qr', 'payment_bluetooth', 'payment_nfc', 'supports_offline'];
         foreach ($stateEntries as &$entry) {
             foreach ($booleanFields as $field) {
                 $entry[$field] = filter_var($entry[$field] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -38,7 +38,7 @@ class PassengerCompanyFormController extends Controller
         }
         unset($entry);
 
-        $form = PassengerCompanyForm::create($data);
+        $form = EmpresaPasaje::create($data);
 
         foreach ($stateEntries as $entry) {
             $form->stateEntries()->create($entry);
@@ -46,6 +46,6 @@ class PassengerCompanyFormController extends Controller
 
         session()->flash('registered_success', true);
 
-        return redirect()->route('passenger-company.create');
+        return redirect()->route('empresa-pasaje.create');
     }
 }

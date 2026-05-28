@@ -8,12 +8,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class CompanyStateEntry extends Model
+class EntradaEstado extends Model
 {
     use HasFactory;
 
+    protected $table = 'entradas_estados';
+
     protected $fillable = [
-        'passenger_company_form_id',
+        'empresa_pasaje_id',
         'state',
         'transport_units',
         'affiliated_lines',
@@ -35,8 +37,8 @@ class CompanyStateEntry extends Model
         'supports_offline' => 'boolean',
     ];
 
-    public function passengerCompanyForm(): BelongsTo
+    public function empresaPasaje(): BelongsTo
     {
-        return $this->belongsTo(PassengerCompanyForm::class);
+        return $this->belongsTo(EmpresaPasaje::class, 'passenger_company_form_id');
     }
 }

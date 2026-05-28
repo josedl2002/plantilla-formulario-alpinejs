@@ -9,10 +9,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class PassengerCompanyForm extends Model
+class EmpresaPasaje extends Model
 {
     use HasFactory;
     use SoftDeletes;
+
+    protected $table = 'empresas_pasajes';
 
     protected $fillable = [
         'company_name',
@@ -30,6 +32,6 @@ class PassengerCompanyForm extends Model
 
     public function stateEntries(): HasMany
     {
-        return $this->hasMany(CompanyStateEntry::class);
+        return $this->hasMany(EntradaEstado::class, 'passenger_company_form_id');
     }
 }

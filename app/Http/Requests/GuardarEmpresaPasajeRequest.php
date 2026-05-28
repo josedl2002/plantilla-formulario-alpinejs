@@ -6,7 +6,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StorePassengerCompanyFormRequest extends FormRequest
+class GuardarEmpresaPasajeRequest extends FormRequest
 {
     public function authorize(): bool
     {

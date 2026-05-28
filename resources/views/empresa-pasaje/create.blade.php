@@ -33,6 +33,7 @@ $venezuelanStates = [
             serverErrors: window.__formConfig.serverErrors || {},
             formData: {},
             stateEntries: [],
+            sectionsWithErrors: [],
             steps: [
                 { id: 1, title: 'Generales', fields: ['company_name'] },
                 { id: 2, title: 'Estados', fields: [] },
@@ -44,7 +45,7 @@ $venezuelanStates = [
         @form-data-sync.window="syncFormData()"
         class="wizard-container">
 
-            <form action="{{ route('passenger-company.store') }}" method="POST" @submit.prevent="submitForm" @input="syncFormData()" novalidate>
+            <form action="{{ route('empresa-pasaje.store') }}" method="POST" @submit.prevent="submitForm" @input="syncFormData()" novalidate>
                 @csrf
 
                 <x-ui.wizard.progress :steps="[['title'=>''],['title'=>''],['title'=>''],['title'=>'']]" />
@@ -341,7 +342,7 @@ $venezuelanStates = [
                             </div>
                             <h4 class="fw-bold text-success mb-2">¡Registro completado con éxito!</h4>
                             <p class="text-muted mb-4">Los datos han sido guardados correctamente.</p>
-                            <a href="{{ route('passenger-company.create') }}" class="btn btn-success px-5">
+                            <a href="{{ route('empresa-pasaje.create') }}" class="btn btn-success px-5">
                                 Aceptar
                             </a>
                         </div>

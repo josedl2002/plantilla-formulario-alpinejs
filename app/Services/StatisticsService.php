@@ -4,134 +4,129 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\Entity;
-use App\Models\TransportDiagnosticForm;
+use App\Models\EmpresaPasaje;
+use App\Models\EntradaEstado;
 use App\Services\Contracts\StatisticsServiceInterface;
 
 class StatisticsService implements StatisticsServiceInterface
 {
     public function aggregate(): array
     {
-        $model = TransportDiagnosticForm::class;
+        $totalCompanies = EmpresaPasaje::count();
+
+        $companiesPerState = EntradaEstado::selectRaw('state, COUNT(*) as count')
+            ->groupBy('state')
+            ->orderByDesc('count')
+            ->pluck('count', 'state');
+
+        $entriesPerCompany = EmpresaPasaje::withCount('stateEntries')
+            ->get()
+            ->pluck('state_entries_count', 'company_name')
+            ->sortDesc();
+
+        $transportUnits = EntradaEstado::selectRaw('COALESCE(SUM(transport_units), 0) as total')
+            ->value('total');
+
+        $transportUnitsPerCompany = EmpresaPasaje::withSum('stateEntries', 'transport_units')
+            ->get()
+            ->pluck('state_entries_sum_transport_units', 'company_name')
+            ->map(fn($v) => (int) $v)
+            ->filter(fn($v) => $v > 0)
+            ->sortDesc();
+
+        $affiliatedLines = EntradaEstado::selectRaw('COALESCE(SUM(CAST(affiliated_lines AS INTEGER)), 0) as total')
+            ->whereNotNull('affiliated_lines')
+            ->where('affiliated_lines', '!=', 'N/A')
+            ->value('total');
+
+        $linesPerCompany = EmpresaPasaje::withSum('stateEntries', 'registered_passengers')
+            ->get()
+            ->pluck('state_entries_sum_registered_passengers', 'company_name')
+            ->map(fn($v) => (int) $v)
+            ->filter(fn($v) => $v > 0)
+            ->sortDesc();
+
+        $registeredPassengersTotal = EntradaEstado::selectRaw('COALESCE(SUM(registered_passengers), 0) as total')
+            ->value('total');
+
+        $registeredPassengersPerCompany = EmpresaPasaje::withSum('stateEntries', 'registered_passengers')
+            ->get()
+            ->pluck('state_entries_sum_registered_passengers', 'company_name')
+            ->map(fn($v) => (int) $v)
+            ->filter(fn($v) => $v > 0)
+            ->sortDesc();
+
+        $dailyPassengersPerCompany = EntradaEstado::selectRaw('company_name, daily_passengers')
+            ->join('empresas_pasajes', 'entradas_estados.passenger_company_form_id', '=', 'empresas_pasajes.id')
+            ->whereNotNull('daily_passengers')
+            ->where('daily_passengers', '!=', '')
+            ->pluck('daily_passengers', 'company_name');
+
+        $paymentQr = [
+            'Sí' => EntradaEstado::where('payment_qr', true)->count(),
+            'No' => EntradaEstado::where('payment_qr', false)->count(),
+        ];
+
+        $paymentBluetooth = [
+            'Sí' => EntradaEstado::where('payment_bluetooth', true)->count(),
+            'No' => EntradaEstado::where('payment_bluetooth', false)->count(),
+        ];
+
+        $paymentNfc = [
+            'Sí' => EntradaEstado::where('payment_nfc', true)->count(),
+            'No' => EntradaEstado::where('payment_nfc', false)->count(),
+        ];
+
+        $offlineSupport = [
+            'Sí' => EntradaEstado::where('supports_offline', true)->count(),
+            'No' => EntradaEstado::where('supports_offline', false)->count(),
+        ];
+
+        $meetingAttendance = [
+            'Sí' => EmpresaPasaje::where('meeting_attendance', true)->count(),
+            'No' => EmpresaPasaje::where('meeting_attendance', false)->count(),
+        ];
+
+        $attendeeCounts = EmpresaPasaje::selectRaw('company_name, attendee_count')
+            ->whereNotNull('attendee_count')
+            ->where('attendee_count', '>', 0)
+            ->pluck('attendee_count', 'company_name');
+
+        $totalStateEntries = EntradaEstado::count();
+        $totalOfflineEntries = EntradaEstado::where('supports_offline', true)->count();
 
         return [
-            'total' => $model::count(),
-
-            'transportTypes' => $model::selectRaw('transport_type, COUNT(*) as count')
-                ->groupBy('transport_type')->pluck('count', 'transport_type'),
-
-            'situationalRoom' => [
-                'Sí' => $model::where('has_situational_room', true)->count(),
-                'No' => $model::where('has_situational_room', false)->count(),
-            ],
-
-            'hasSituationalRoomGeneral' => [
-                'Sí' => $model::where('has_situational_room_general', true)->count(),
-                'No' => $model::where('has_situational_room_general', false)->count(),
-            ],
-
-            'roomOperates24_7' => [
-                'Sí' => $model::where('has_situational_room', true)->where('room_operates_24_7', true)->count(),
-                'No' => $model::where('has_situational_room', true)->where('room_operates_24_7', false)->count(),
-            ],
-
-            'integrationLevels' => $model::selectRaw('integration_level, COUNT(*) as count')
-                ->groupBy('integration_level')->pluck('count', 'integration_level'),
-
-            'updateFrequencies' => $model::selectRaw('update_frequency, COUNT(*) as count')
-                ->groupBy('update_frequency')->pluck('count', 'update_frequency'),
-
-            'continuousMonitoring' => [
-                'Sí' => $model::where('continuous_monitoring', true)->count(),
-                'No' => $model::where('continuous_monitoring', false)->count(),
-            ],
-
-            'dataCentralized' => [
-                'Sí' => $model::where('data_centralized', true)->count(),
-                'No' => $model::where('data_centralized', false)->count(),
-            ],
-
-            'techDataRealTime' => $model::selectRaw('tech_data_real_time, COUNT(*) as count')
-                ->whereNotNull('tech_data_real_time')->groupBy('tech_data_real_time')
-                ->pluck('count', 'tech_data_real_time'),
-
-            'hasIndicators' => [
-                'Sí' => $model::where('has_indicators', true)->count(),
-                'No' => $model::where('has_indicators', false)->count(),
-            ],
-
-            'indicatorsStandardized' => $model::selectRaw('indicators_standardized, COUNT(*) as count')
-                ->whereNotNull('indicators_standardized')->groupBy('indicators_standardized')
-                ->pluck('count', 'indicators_standardized'),
-
-            'hasPublicApi' => [
-                'Sí' => $model::where('has_public_api', true)->count(),
-                'No' => $model::where('has_public_api', false)->count(),
-            ],
-
-            'hasEtl' => [
-                'Sí' => $model::where('has_etl', true)->count(),
-                'No' => $model::where('has_etl', false)->count(),
-            ],
-
-            'sharesData' => [
-                'Sí' => $model::where('shares_data', true)->count(),
-                'No' => $model::where('shares_data', false)->count(),
-            ],
-
-            'interopStandards' => [
-                'Sí' => $model::where('interop_standards', true)->count(),
-                'No' => $model::where('interop_standards', false)->count(),
-            ],
-
-            'talentCounts' => $model::selectRaw(
-                'COALESCE(SUM(backend_count),0) as backend, COALESCE(SUM(frontend_count),0) as frontend, COALESCE(SUM(database_count),0) as database, COALESCE(SUM(fullstack_count),0) as fullstack, COALESCE(SUM(cybersecurity_count),0) as cybersecurity'
-            )->first()->toArray(),
-
-            'talentLevels' => [
-                'Backend' => $model::selectRaw('backend_level, COUNT(*) as count')
-                    ->whereNotNull('backend_level')->groupBy('backend_level')
-                    ->pluck('count', 'backend_level'),
-                'Frontend' => $model::selectRaw('frontend_level, COUNT(*) as count')
-                    ->whereNotNull('frontend_level')->groupBy('frontend_level')
-                    ->pluck('count', 'frontend_level'),
-                'Base de Datos' => $model::selectRaw('database_level, COUNT(*) as count')
-                    ->whereNotNull('database_level')->groupBy('database_level')
-                    ->pluck('count', 'database_level'),
-                'Full Stack' => $model::selectRaw('fullstack_level, COUNT(*) as count')
-                    ->whereNotNull('fullstack_level')->groupBy('fullstack_level')
-                    ->pluck('count', 'fullstack_level'),
-                'Ciberseguridad' => $model::selectRaw('cybersecurity_level, COUNT(*) as count')
-                    ->whereNotNull('cybersecurity_level')->groupBy('cybersecurity_level')
-                    ->pluck('count', 'cybersecurity_level'),
-            ],
-
-            'trainingAvailability' => $model::selectRaw('training_availability, COUNT(*) as count')
-                ->whereNotNull('training_availability')->groupBy('training_availability')
-                ->pluck('count', 'training_availability'),
-
-            'dataPolicies' => [
-                'Sí' => $model::where('data_policies', true)->count(),
-                'No' => $model::where('data_policies', false)->count(),
-            ],
-
-            'pendingEntities' => Entity::where('active', true)
-                ->whereNotIn('name', $model::pluck('entity_name'))
-                ->count(),
+            'total' => $totalCompanies,
+            'totalStateEntries' => $totalStateEntries,
+            'totalOfflineEntries' => $totalOfflineEntries,
+            'totalMeetingAttendance' => $meetingAttendance['Sí'],
+            'companiesPerState' => $companiesPerState,
+            'entriesPerCompany' => $entriesPerCompany,
+            'transportUnits' => $transportUnits,
+            'transportUnitsPerCompany' => $transportUnitsPerCompany,
+            'affiliatedLines' => $affiliatedLines,
+            'linesPerCompany' => $linesPerCompany,
+            'registeredPassengersTotal' => $registeredPassengersTotal,
+            'registeredPassengersPerCompany' => $registeredPassengersPerCompany,
+            'dailyPassengersPerCompany' => $dailyPassengersPerCompany,
+            'paymentQr' => $paymentQr,
+            'paymentBluetooth' => $paymentBluetooth,
+            'paymentNfc' => $paymentNfc,
+            'offlineSupport' => $offlineSupport,
+            'meetingAttendance' => $meetingAttendance,
+            'attendeeCounts' => $attendeeCounts,
         ];
-    }
-
-    public function pendingEntities(): int
-    {
-        return Entity::where('active', true)
-            ->whereNotIn('name', TransportDiagnosticForm::pluck('entity_name'))
-            ->count();
     }
 
     public function dashboard(): array
     {
         return array_merge($this->aggregate(), [
-            'recent' => TransportDiagnosticForm::latest()->take(10)->get(),
+            'recent' => EmpresaPasaje::with('stateEntries')->latest()->take(10)->get(),
         ]);
+    }
+
+    public function pendingEntities(): int
+    {
+        return 0;
     }
 }

@@ -18,9 +18,9 @@
         <!-- Barra de progreso (track + fill) -->
         <div class="wizard-progress-bar position-absolute start-0 end-0" style="top: 50%; transform: translateY(14px);">
             <div class="wizard-track rounded-pill" style="height: 6px; background: #E2E8F0;"></div>
-            <div class="wizard-fill position-absolute top-0 start-0 rounded-pill" 
-                 style="height: 6px; background: linear-gradient(90deg, #1E40AF 0%, #3B82F6 100%); transition: width 0.4s ease;"
-                 :style="`width: ${progress}%`">
+             <div class="wizard-fill position-absolute top-0 start-0 rounded-pill" 
+                  style="height: 6px; background: linear-gradient(90deg, #1E40AF 0%, #3B82F6 100%); transition: width 0.4s ease;"
+                  :style="{ width: progress + '%' }">
             </div>
         </div>
 

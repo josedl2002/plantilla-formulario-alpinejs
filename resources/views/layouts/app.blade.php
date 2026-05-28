@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
-    <title>@yield('title', config('app.name', 'Diagnóstico Transporte'))</title>
+    <title>@yield('title', config('app.name', 'Empresas de Pasajes'))</title>
     
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600" rel="stylesheet" />
@@ -26,17 +26,17 @@
     <header class="bg-white text-dark border-bottom border-light py-2 py-md-3">
         <div class="container">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                <a href="{{ route('diagnostic.create') }}" class="text-decoration-none d-flex align-items-center">
+                <a href="{{ route('empresa-pasaje.create') }}" class="text-decoration-none d-flex align-items-center">
                     <img src="{{ asset('images/logo.png') }}" alt="Logo Ministerio" class="img-fluid d-none d-md-block" style="max-width: 260px;">
                     <img src="{{ asset('images/logo.png') }}" alt="Logo Ministerio" class="img-fluid d-md-none" style="max-width: 150px;">
                 </a>
                 <div class="d-flex align-items-center gap-2">
-                    <a href="{{ route('diagnostic.create') }}" class="text-decoration-none d-flex align-items-center">
+                    <a href="{{ route('empresa-pasaje.create') }}" class="text-decoration-none d-flex align-items-center">
                         <img src="{{ asset('images/logo2.png') }}" alt="Logo Gran Misión Transporte" class="img-fluid d-none d-md-block" style="max-width: 120px;">
                         <img src="{{ asset('images/logo2.png') }}" alt="Logo Gran Misión Transporte" class="img-fluid d-md-none" style="max-width: 85px;">
                     </a>
                     @auth
-                        @unless(request()->routeIs('diagnostic.*'))
+                        @unless(request()->routeIs('empresa-pasaje.*'))
                             <form method="POST" action="{{ route('logout') }}" class="m-0">
                                 @csrf
                                 <button type="submit"
@@ -76,7 +76,7 @@
     <footer class="bg-surface border-top border-border py-4 mt-auto">
         <div class="container text-center">
             <p class="text-text-muted small mb-0">
-                &copy; {{ date('Y') }} · Plataforma de Diagnóstico Sector Transporte
+                &copy; {{ date('Y') }} · Plataforma de Registro de Empresas de Pasajes
             </p>
         </div>
     </footer>

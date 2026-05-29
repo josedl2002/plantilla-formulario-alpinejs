@@ -16,11 +16,11 @@
     <div class="wizard-indicators-wrapper position-relative mb-3">
         
         <!-- Barra de progreso (track + fill) -->
-        <div class="wizard-progress-bar position-absolute start-0 end-0" style="top: 50%; transform: translateY(14px);">
+        <div class="wizard-progress-bar position-absolute start-0 end-0" style="top: 50%; transform: translateY(16px);">
             <div class="wizard-track rounded-pill" style="height: 6px; background: #E2E8F0;"></div>
-             <div class="wizard-fill position-absolute top-0 start-0 rounded-pill" 
-                  style="height: 6px; background: linear-gradient(90deg, #1E40AF 0%, #3B82F6 100%); transition: width 0.4s ease;"
-                  :style="{ width: progress + '%' }">
+            <div class="wizard-fill position-absolute top-0 start-0 rounded-pill" 
+                 style="height: 6px; background: linear-gradient(90deg, #1E40AF 0%, #3B82F6 100%); transition: width 0.4s ease;"
+                 :style="`width: ${progress}%`">
             </div>
         </div>
 
@@ -48,7 +48,7 @@
                              'wizard-dot-pending': currentStep < {{ $stepNum }},
                              'wizard-dot-error': sectionsWithErrors.includes({{ $stepNum }})
                           }"
-                         style="width: 28px; height: 28px; transition: all 0.3s ease;">
+                         style="width: 32px; height: 32px; transition: all 0.3s ease;">
                         
                         <!-- Estado: completado (✓) -->
                         <template x-if="currentStep > {{ $stepNum }}">
@@ -72,8 +72,32 @@
         </div>
     </div>
 
-    <!-- Aqui estuvo el Labels de las Fases -->
-
+    <!-- Labels de las Fases -->
+    <div class="wizard-labels d-flex justify-content-between mt-2">
+        @foreach($steps as $index => $step)
+            @php 
+                $stepNum = $index + 1;
+            @endphp
+            <div class="text-center flex-fill" 
+                 @if($stepNum < $total)
+                 role="button" tabindex="0"
+@click="if({{ $stepNum }} < currentStep) { currentStep = {{ $stepNum }}; }"
+                  @keydown.enter="if({{ $stepNum }} < currentStep) { currentStep = {{ $stepNum }}; }"
+                 @endif
+                 :style="cursor = '{{ $stepNum }}' < currentStep ? 'pointer' : 'default'">
+                <span class="wizard-label d-inline-block"
+                      :class="{
+                         'fw-600 text-primary': currentStep === {{ $stepNum }},
+                         'fw-500 text-dark': currentStep > {{ $stepNum }},
+                         'fw-400 text-muted': currentStep < {{ $stepNum }},
+                         'text-danger': sectionsWithErrors.includes({{ $stepNum }})
+                       }"
+                      style="font-size: 0.7rem; white-space: nowrap; transition: all 0.3s ease;">
+                    {{ $step['title'] ?? "Paso $stepNum" }}
+                </span>
+            </div>
+        @endforeach
+    </div>
 
 <!-- Texto accesible para screen readers -->
     <div class="visually-hidden" x-text="`Paso ${currentStep} de ${totalSteps}: ${steps[currentStep - 1]?.title || 'Actual'}`"></div>
@@ -144,8 +168,8 @@
 
 @media (max-width: 768px) {
     .wizard-dot {
-        width: 24px !important;
-        height: 24px !important;
+        width: 28px !important;
+        height: 28px !important;
     }
 
     .wizard-track, .wizard-fill {

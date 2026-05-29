@@ -6,6 +6,32 @@
 <script>window.__estados = @json($states, JSON_UNESCAPED_UNICODE);</script>
 <script>window.__oldStateEntries = @json(old('state_entries', []), JSON_UNESCAPED_UNICODE);</script>
 <script>window.__oldEquipos = @json(old('equipos', []), JSON_UNESCAPED_UNICODE);</script>
+<script>
+function formatRif(input) {
+    let cursor = input.selectionStart;
+    let v = input.value;
+    let rc = 0;
+    for (let i = 0; i < cursor; i++) {
+        if (/[A-Z0-9]/i.test(v[i])) rc++;
+    }
+    let raw = v.toUpperCase().replace(/[^JVEP0-9]/g, '').slice(0, 11);
+    let f = raw;
+    if (raw.length > 1) {
+        if (raw.length <= 9) {
+            f = raw[0] + '-' + raw.slice(1);
+        } else {
+            f = raw[0] + '-' + raw.slice(1, -1) + '-' + raw.slice(-1);
+        }
+    }
+    let nc = 0, ri = 0;
+    for (let i = 0; i < f.length && ri < rc; i++) {
+        if (/[A-Z0-9]/.test(f[i])) ri++;
+        nc = i + 1;
+    }
+    input.value = f;
+    input.setSelectionRange(nc, nc);
+}
+</script>
 
 <div class="row justify-content-center">
     <div class="col-lg-10 col-xl-9">
@@ -13,8 +39,8 @@
         <div class="wizard-wrapper">
 
             <div class="mb-4">
-                <h2 class="h4 fw-semibold mb-1">Encuesta SUVE Superficial</h2>
-                <p class="text-muted mb-0">Complete los datos de la empresa de transporte</p>
+                <h2 class="h4 fw-semibold mb-1">Encuesta SUVE Superficial:</h2>
+                <h2 class="h4 fw-semibold mb-1">Empresas de cobro de pasaje digital</h2>
             </div>
 
             <div x-data="wizard({
@@ -22,6 +48,7 @@
             currentStep: {{ $errors->any() ? 5 : 1 }},
             transitionDirection: 'forward',
             showSuccessModal: {{ session('registered_success') ? 'true' : 'false' }},
+            showIntro: {{ (!$errors->any() && !session('registered_success')) ? 'true' : 'false' }},
             hasServerErrors: {{ $errors->any() ? 'true' : 'false' }},
             serverErrors: window.__formConfig.serverErrors || {},
             formData: {},
@@ -42,10 +69,102 @@
         @form-data-sync.window="syncFormData()"
         class="wizard-container">
 
+            <!-- Intro Overlay -->
+            <div x-show="showIntro"
+                 x-cloak
+                 x-transition:enter="transition ease-out duration-1000"
+                 x-transition:enter-start="opacity-0 scale-85 translate-y-8"
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in-out duration-1500"
+                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 scale-110 -translate-y-8"
+                 class="position-fixed top-0 start-0 w-100 h-100"
+                 style="z-index: 1040; background: #ffffff; overflow-y: auto; transform-origin: center;">
+
+                <div class="d-flex justify-content-center align-items-start min-vh-100 py-4 py-md-5">
+                    <div class="card shadow-lg border-0 mx-3" style="max-width: 820px; width: 100%; border-radius: 1rem;">
+
+                        <!-- Header -->
+                        <div class="text-center position-relative" style="background: #1e3a5f; border-radius: 1rem 1rem 0 0; padding: 2.5rem 1.5rem 1.5rem;">
+                            <div class="position-absolute top-0 start-50 translate-middle" style="z-index: 1;">
+                                <div class="rounded-circle bg-white d-flex align-items-center justify-content-center shadow" style="width: 60px; height: 60px;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#1e3a5f" viewBox="0 0 16 16">
+                                        <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <h1 class="text-white fw-bold mb-1 mt-3" style="font-size: 1.75rem;">Encuesta SUVE Superficial</h1>
+                            <p class="mb-0" style="color: rgba(255,255,255,0.65); font-size: 1.05rem;">Empresas de Transporte</p>
+                        </div>
+
+                        <!-- Welcome Text -->
+                        <div class="px-4 mt-4 text-center" style="color: #334155; font-size: 0.95rem; line-height: 1.7;">
+                            <p class="mb-3"><strong>Estimado(a) representante:</strong></p>
+                            <p class="mb-3">El Ministerio del Poder Popular para el Transporte (MPPT) y el equipo de desarrollo del SUVE Superficial le dan la bienvenida a este formulario de recolecci&oacute;n de datos.</p>
+                            <p class="mb-0">Su participaci&oacute;n es fundamental para el &eacute;xito de este nuevo sistema de cobro.</p>
+                        </div>
+
+                        <!-- Important Alert -->
+                        <div class="mx-4 mt-4 p-3 rounded-3 text-center" style="background: #fef3c7; border: 1px solid #fde68a;">
+                            <strong class="d-block mb-1" style="color: #92400e;">Importante</strong>
+                            <small style="color: #78350f;">Por favor, responda todas las preguntas. Cada dato es indispensable para adaptar el sistema a las necesidades reales.</small>
+                        </div>
+
+                        <!-- Secciones del Formulario -->
+                        <div class="px-4 mt-4">
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center py-2 px-3 rounded-2" style="background: #f8fafc;">
+                                        <span class="fw-semibold me-2" style="color: #1e3a5f; min-width: 1.5rem;">I.</span>
+                                        <span style="color: #334155;">Datos de la Empresa</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center py-2 px-3 rounded-2" style="background: #f8fafc;">
+                                        <span class="fw-semibold me-2" style="color: #1e3a5f; min-width: 1.5rem;">II.</span>
+                                        <span style="color: #334155;">Datos Operativos por Estado</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center py-2 px-3 rounded-2" style="background: #f8fafc;">
+                                        <span class="fw-semibold me-2" style="color: #1e3a5f; min-width: 1.5rem;">III.</span>
+                                        <span style="color: #334155;">Inventario de Equipos de Cobro</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center py-2 px-3 rounded-2" style="background: #f8fafc;">
+                                        <span class="fw-semibold me-2" style="color: #1e3a5f; min-width: 1.5rem;">IV.</span>
+                                        <span style="color: #334155;">Propuestas de Comunicaci&oacute;n y Difusi&oacute;n</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center py-2 px-3 rounded-2" style="background: #f8fafc;">
+                                        <span class="fw-semibold me-2" style="color: #1e3a5f; min-width: 1.5rem;">V.</span>
+                                        <span style="color: #334155;">Revisi&oacute;n y Confirmaci&oacute;n</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CTA Button -->
+                        <div class="text-center px-4 pb-4 mt-4">
+                            <button type="button" @click="showIntro = false"
+                                    class="btn fw-semibold rounded-3 text-white border-0"
+                                    style="background: #1e3a5f; font-size: 0.95rem; padding: 0.4rem 3rem; transition: background 0.2s;"
+                                    @mouseenter="$el.style.background = '#152d45'"
+                                    @mouseleave="$el.style.background = '#1e3a5f'">
+                                Comenzar Encuesta
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
             <form action="{{ route('empresa-pasaje.store') }}" method="POST" @submit.prevent="submitForm" @input="syncFormData()" novalidate>
                 @csrf
 
-                <x-ui.wizard.progress :steps="[['title'=>'Empresa'],['title'=>'Operativo'],['title'=>'Equipos'],['title'=>'Propuestas'],['title'=>'Revisión']]" />
+                <x-ui.wizard.progress :steps="[['title'=>''],['title'=>''],['title'=>''],['title'=>''],['title'=>'']]" />
 
                 <div class="wizard-step-wrapper" x-ref="stepWrapper">
 
@@ -68,7 +187,7 @@
                                     <x-ui.input name="nombre_empresa" label="Nombre de la Empresa / Razón Social" placeholder="Ej: Transportes XYZ C.A." required />
                                 </div>
                                 <div class="col-md-6">
-                                    <x-ui.input name="rif" label="RIF" placeholder="J-00000000-0" maxlength="20" required oninput="this.value = this.value.toUpperCase().replace(/[^JjVvEePp\-0-9]/g, '')" />
+                                    <x-ui.input name="rif" label="RIF" placeholder="J-00000000-0" maxlength="12" required oninput="formatRif(this)" />
                                 </div>
                                 <div class="col-md-6">
                                     <x-ui.input name="nombre_comercial" label="Nombre Comercial / Línea de Transporte" placeholder="Nombre comercial" />
@@ -96,7 +215,7 @@
                                     </div>
                                 </template>
                             </div>
-                            <div x-show="selectedStates.length === 0" class="text-warning small mt-2">
+                            <div x-show="selectedStates.length === 0" class="text-primary fw-bold small mt-2">
                                 Seleccione al menos un estado donde opere la empresa.
                             </div>
                         </div>
@@ -180,7 +299,7 @@
                                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                                     <small class="fw-medium" x-text="'Ruta #' + (rIdx + 1)"></small>
                                                     <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" @click="removeRuta(idx, rIdx)">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1H2.5zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5zM8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5zm3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0z"/></svg>
                                                     </button>
                                                 </div>
                                                 <div class="row g-2">
@@ -262,20 +381,7 @@
                                 Agregar Equipo
                             </button>
 
-                            <div class="alert alert-info mt-4 mb-0" role="alert">
-                                <div class="d-flex align-items-start gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0 mt-1" viewBox="0 0 16 16">
-                                        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
-                                    </svg>
-                                    <div>
-                                        <strong>Instrucciones adicionales</strong>
-                                        <ul class="mb-0 mt-1 small">
-                                            <li><strong>Inventario de Unidades de Transporte</strong> — debe ser remitido de forma obligatoria al correo: <a href="mailto:cnieves@mppt.gob.ve" class="text-decoration-underline">cnieves@mppt.gob.ve</a> con Placa, Marca, Modelo, Año, Tipo, Capacidad y Estado operativo.</li>
-                                            <li class="mt-1"><strong>Transportistas (conductores)</strong> — debe ser remitido de forma obligatoria al correo: <a href="mailto:cnieves@mppt.gob.ve" class="text-decoration-underline">cnieves@mppt.gob.ve</a> con Cédula, Nombres, Teléfono, Licencia y Placas asignadas.</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
+                        
                         </div>
                     </div>
 
@@ -290,7 +396,7 @@
                          x-transition:leave-end="leaveTo">
                         <div class="card-header">
                             <h5 class="card-title mb-0">4. Propuestas de Comunicación y Difusión</h5>
-                            <small class="text-muted">¿Cómo promocionaría el uso entre sus usuarios para incentivar el pago electrónico?</small>
+                            <small class="text-muted">¿Cómo promocionaría el uso del cobro del pasaje para el Transporte Superficial entre sus usuarios para incentivar el pago electrónico?</small>
                         </div>
                         <div class="card-body">
                             <div class="row g-3">
@@ -337,7 +443,7 @@
                                         <strong>Errores de validación</strong>
                                         <ul class="mb-0 mt-1 small">
                                             <template x-for="(messages, field) in serverErrors" :key="field">
-                                                <li><strong x-text="fieldLabels[field] || field"></strong>: <span x-text="messages.join(', ')"></span></li>
+                                                <li><strong x-text="getFieldLabel(field)"></strong>: <span x-text="messages.join(', ')"></span></li>
                                             </template>
                                         </ul>
                                     </div>
@@ -450,8 +556,8 @@
                             </div>
                             <h4 class="fw-bold text-success mb-2">¡Registro completado con éxito!</h4>
                             <p class="text-muted mb-4">Los datos han sido guardados correctamente.</p>
-                            <a href="{{ route('empresa-pasaje.create') }}" class="btn btn-success px-5">
-                                Aceptar
+                            <a href="https://www.mppt.gob.ve/" class="btn btn-success px-5">
+                                Ir a la página del MPPT
                             </a>
                         </div>
                     </div>
@@ -478,8 +584,22 @@ function wizard(config) {
             correo_electronico: 'Correo Electrónico',
             observacion: 'Observaciones',
             propuesta_comunicacion: 'Propuesta de Comunicación',
+            'state_entries.*.lineas_afiliadas': 'Cantidad de Líneas Afiliadas',
+            'state_entries.*.unidades_transporte': 'Cantidad de Unidades de Transporte',
+            'state_entries.*.pasajeros_diarios': 'Pasajeros Movilizados Diariamente',
+            'state_entries.*.rutas.*.nombre_codigo': 'Nombre/código de la ruta',
+            'state_entries.*.rutas.*.origen': 'Origen de la ruta',
+            'state_entries.*.rutas.*.destino': 'Destino de la ruta',
+            'equipos.*.marca': 'Marca del equipo',
+            'equipos.*.modelo': 'Modelo del equipo',
+            'equipos.*.numero_serie': 'Número de serie del equipo',
+            'equipos.*.id_interno': 'ID Interno / Código Asignado',
             state_entries: 'Entradas por Estado',
             equipos: 'Equipos de Cobro',
+        },
+        getFieldLabel(field) {
+            const normalized = field.replace(/\.\d+/g, '.*');
+            return this.fieldLabels[normalized] || this.fieldLabels[field] || field;
         },
         get enterFrom() {
             return this.transitionDirection === 'forward' ? 'anim-from-right' : 'anim-from-left';
@@ -663,8 +783,24 @@ function wizard(config) {
                             const el = document.querySelector(`[name="state_entries[${idx}][${f}]"]`);
                             if (el) el.classList.remove('is-invalid');
                         });
+                        if (entry.rutas && entry.rutas.length > 0) {
+                            entry.rutas.forEach((ruta, rIdx) => {
+                                ['nombre_codigo', 'origen', 'destino'].forEach(f => {
+                                    const el = document.querySelector(`[name="state_entries[${idx}][rutas][${rIdx}][${f}]"]`);
+                                    if (!ruta[f] || !ruta[f].trim()) {
+                                        if (el) el.classList.add('is-invalid');
+                                        valid = false;
+                                    } else {
+                                        if (el) el.classList.remove('is-invalid');
+                                    }
+                                });
+                            });
+                        }
                     }
                 });
+                if (!valid && window.showToast) {
+                    showToast('Campos requeridos', 'Complete nombre/código, origen y destino en todas las rutas agregadas', 'warning');
+                }
                 return valid;
             }
             if (this.currentStep === 3) {
@@ -740,5 +876,7 @@ function wizard(config) {
     background: linear-gradient(135deg, #f8f9fa 0%, #f1f3f5 100%);
     border-bottom: 1px solid #e9ecef;
 }
+
+[x-cloak] { display: none !important; }
 </style>
 @endpush

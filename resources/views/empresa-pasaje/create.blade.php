@@ -44,8 +44,8 @@ function formatRif(input) {
             </div>
 
             <div x-data="wizard({
-            totalSteps: 5,
-            currentStep: {{ $errors->any() ? 5 : 1 }},
+            totalSteps: 6,
+            currentStep: {{ $errors->any() ? 6 : 1 }},
             transitionDirection: 'forward',
             showSuccessModal: {{ session('registered_success') ? 'true' : 'false' }},
             showIntro: {{ (!$errors->any() && !session('registered_success')) ? 'true' : 'false' }},
@@ -55,6 +55,7 @@ function formatRif(input) {
             stateEntries: [],
             equipos: [],
             selectedStates: [],
+            stateError: false,
             sectionsWithErrors: [],
             estadosDisponibles: window.__estados,
             steps: [
@@ -62,7 +63,8 @@ function formatRif(input) {
                 { id: 2, title: 'Datos Operativos', fields: [] },
                 { id: 3, title: 'Equipos', fields: [] },
                 { id: 4, title: 'Propuestas', fields: [] },
-                { id: 5, title: 'Revisión', fields: [] }
+                { id: 5, title: 'Seguridad', fields: [] },
+                { id: 6, title: 'Revisión', fields: [] }
             ]
         })"
         x-init="initWizard()"
@@ -140,6 +142,12 @@ function formatRif(input) {
                                 <div class="col-12">
                                     <div class="d-flex align-items-center py-2 px-3 rounded-2" style="background: #f8fafc;">
                                         <span class="fw-semibold me-2" style="color: #1e3a5f; min-width: 1.5rem;">V.</span>
+                                        <span style="color: #334155;">Seguridad Operacional</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center py-2 px-3 rounded-2" style="background: #f8fafc;">
+                                        <span class="fw-semibold me-2" style="color: #1e3a5f; min-width: 1.5rem;">VI.</span>
                                         <span style="color: #334155;">Revisi&oacute;n y Confirmaci&oacute;n</span>
                                     </div>
                                 </div>
@@ -164,7 +172,7 @@ function formatRif(input) {
             <form action="{{ route('empresa-pasaje.store') }}" method="POST" @submit.prevent="submitForm" @input="syncFormData()" novalidate>
                 @csrf
 
-                <x-ui.wizard.progress :steps="[['title'=>''],['title'=>''],['title'=>''],['title'=>''],['title'=>'']]" />
+                <x-ui.wizard.progress :steps="[['title'=>''],['title'=>''],['title'=>''],['title'=>''],['title'=>''],['title'=>'']]" />
 
                 <div class="wizard-step-wrapper" x-ref="stepWrapper">
 
@@ -215,8 +223,12 @@ function formatRif(input) {
                                     </div>
                                 </template>
                             </div>
-                            <div x-show="selectedStates.length === 0" class="text-primary fw-bold small mt-2">
+                            <div x-show="selectedStates.length === 0 && !stateError" class="text-primary fw-bold small mt-2">
                                 Seleccione al menos un estado donde opere la empresa.
+                            </div>
+                            <div x-show="selectedStates.length === 0 && stateError" class="text-danger fw-bold small mt-2 d-flex align-items-center gap-1" role="alert">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3A.5.5 0 0 1 8 4zm0 8a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm0-1A7 7 0 1 1 8 1a7 7 0 0 1 0 14z"/></svg>
+                                Debe seleccionar al menos un estado para continuar con la siguiente sección.
                             </div>
                         </div>
                     </div>
@@ -385,7 +397,7 @@ function formatRif(input) {
                         </div>
                     </div>
 
-                    <!-- Paso 4: Propuestas de Comunicación -->
+                    <!-- Paso 4: Propuestas de Comunicación y Difusión -->
                     <div class="card step-card"
                          x-show="currentStep === 4"
                          x-transition:enter="anim-enter"
@@ -396,21 +408,21 @@ function formatRif(input) {
                          x-transition:leave-end="leaveTo">
                         <div class="card-header">
                             <h5 class="card-title mb-0">4. Propuestas de Comunicación y Difusión</h5>
-                            <small class="text-muted">¿Cómo promocionaría el uso del cobro del pasaje para el Transporte Superficial entre sus usuarios para incentivar el pago electrónico?</small>
+                            <small class="text-muted">Con el objetivo de diseñar una estrategia de lanzamiento que logre un alto impacto y una excelente aceptación por parte de los pasajeros, ¿qué tipo de acciones propondría para alcanzar los siguientes fines?</small>
                         </div>
                         <div class="card-body">
                             <div class="row g-3">
                                 <div class="col-12">
-                                    <x-ui.textarea name="propuesta_comunicacion" label="Propuesta de Comunicación" placeholder="Describa sus ideas para promocionar el pago electrónico entre sus usuarios..." rows="5" />
+                                    <x-ui.textarea name="estrategias_comunicacion" label="Estrategias de Comunicación" placeholder="Ej: Informar eficazmente al pasajero sobre las características del nuevo sistema. (especifique)" rows="4" />
                                 </div>
                                 <div class="col-12">
-                                    <x-ui.textarea name="observacion" label="Observaciones adicionales (opcional)" placeholder="Notas adicionales sobre la empresa..." rows="3" />
+                                    <x-ui.textarea name="estrategias_comerciales" label="Estrategias Comerciales" placeholder="Ej: Impulsar la adopción, uso y rentabilidad del servicio. (especifique)" rows="4" />
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Paso 5: Revisión y Confirmación -->
+                    <!-- Paso 5: Seguridad Operacional -->
                     <div class="card step-card"
                          x-show="currentStep === 5"
                          x-transition:enter="anim-enter"
@@ -420,7 +432,32 @@ function formatRif(input) {
                          x-transition:leave-start="anim-leave-from"
                          x-transition:leave-end="leaveTo">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">5. Revisión y Confirmación</h5>
+                            <h5 class="card-title mb-0">5. Seguridad Operacional</h5>
+                            <small class="text-muted">Con base en el planteamiento presentado por el MPPT, para el nuevo sistema de cobro de pasaje</small>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <x-ui.textarea name="seguridad_operacional" label="Aportes para blindar la solución" placeholder="¿Cuáles serían los principales aportes de su organización para blindar la solución ante escenarios de fraude y debilidades operativas?" rows="5" />
+                                </div>
+                                <div class="col-12">
+                                    <x-ui.textarea name="observacion" label="Observaciones adicionales (opcional)" placeholder="Notas adicionales sobre la empresa..." rows="3" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Paso 6: Revisión y Confirmación -->
+                    <div class="card step-card"
+                         x-show="currentStep === 6"
+                         x-transition:enter="anim-enter"
+                         x-transition:enter-start="enterFrom"
+                         x-transition:enter-end="anim-enter-to"
+                         x-transition:leave="anim-leave"
+                         x-transition:leave-start="anim-leave-from"
+                         x-transition:leave-end="leaveTo">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">6. Revisión y Confirmación</h5>
                             <small class="text-muted">Verifique los datos antes de enviar</small>
                         </div>
                         <div class="card-body">
@@ -471,11 +508,11 @@ function formatRif(input) {
                                     <div class="border rounded-3 p-3 h-100">
                                         <h6 class="text-primary fw-bold mb-3 d-flex align-items-center gap-2">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zM3 8.062C3 6.76 4.76 5.5 6.5 5.5c.27 0 .514.044.756.15l1.69 1.69c.205.205.294.472.294.752 0 .28-.09.547-.294.753l-1.69 1.69c-.242.242-.51.35-.756.35-1.74 0-3.5-1.26-3.5-3.5zm2.03-2.708c.208-.106.447-.192.71-.192.53 0 1.03.236 1.39.648l1.35 1.35c-.65.68-1.49 1.12-2.41 1.12-1.11 0-2.14-.55-2.8-1.38l-1.35-1.35c.65-.72 1.49-1.18 2.41-1.18.27 0 .5.08.71.22z"/></svg>
-                                            Observaciones
+                                            Propuestas de Comunicación
                                         </h6>
                                         <div class="small">
-                                            <div class="mb-2"><strong>Propuesta:</strong> <span x-text="(formData.propuesta_comunicacion || '').substring(0, 100) + ((formData.propuesta_comunicacion || '').length > 100 ? '...' : '') || 'No especificado'" class="text-muted"></span></div>
-                                            <div class="mb-0"><strong>Observaciones:</strong> <span x-text="formData.observacion || 'Sin observaciones'" class="text-muted"></span></div>
+                                            <div class="mb-2"><strong>Estrategias de Comunicación:</strong> <span x-text="(formData.estrategias_comunicacion || '').substring(0, 120) + ((formData.estrategias_comunicacion || '').length > 120 ? '...' : '') || 'No especificado'" class="text-muted"></span></div>
+                                            <div class="mb-0"><strong>Estrategias Comerciales:</strong> <span x-text="(formData.estrategias_comerciales || '').substring(0, 120) + ((formData.estrategias_comerciales || '').length > 120 ? '...' : '') || 'No especificado'" class="text-muted"></span></div>
                                         </div>
                                     </div>
                                 </div>
@@ -521,6 +558,26 @@ function formatRif(input) {
                                         <span x-text="equipo.marca + ' / ' + equipo.modelo + ' (Serie: ' + equipo.numero_serie + ')'"></span>
                                     </div>
                                 </template>
+                            </div>
+
+                            <div class="mt-4" x-show="formData.seguridad_operacional">
+                                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></svg>
+                                    Seguridad Operacional
+                                </h6>
+                                <div class="border rounded-3 p-3 mb-2 small" style="background-color: #F8F9FA;">
+                                    <div class="mb-0"><strong>Aportes:</strong> <span x-text="(formData.seguridad_operacional || '').substring(0, 200) + ((formData.seguridad_operacional || '').length > 200 ? '...' : '') || 'No especificado'" class="text-muted"></span></div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zM3 8.062C3 6.76 4.76 5.5 6.5 5.5c.27 0 .514.044.756.15l1.69 1.69c.205.205.294.472.294.752 0 .28-.09.547-.294.753l-1.69 1.69c-.242.242-.51.35-.756.35-1.74 0-3.5-1.26-3.5-3.5zm2.03-2.708c.208-.106.447-.192.71-.192.53 0 1.03.236 1.39.648l1.35 1.35c-.65.68-1.49 1.12-2.41 1.12-1.11 0-2.14-.55-2.8-1.38l-1.35-1.35c.65-.72 1.49-1.18 2.41-1.18.27 0 .5.08.71.22z"/></svg>
+                                    Observaciones adicionales
+                                </h6>
+                                <div class="small">
+                                    <span x-text="formData.observacion || 'Sin observaciones'" class="text-muted"></span>
+                                </div>
                             </div>
 
                             <div class="mt-4 p-3 rounded-3" style="background-color: #F8F9FA; border: 1px solid #DEE2E6;">
@@ -584,6 +641,9 @@ function wizard(config) {
             correo_electronico: 'Correo Electrónico',
             observacion: 'Observaciones',
             propuesta_comunicacion: 'Propuesta de Comunicación',
+            estrategias_comunicacion: 'Estrategias de Comunicación',
+            estrategias_comerciales: 'Estrategias Comerciales',
+            seguridad_operacional: 'Seguridad Operacional',
             'state_entries.*.lineas_afiliadas': 'Cantidad de Líneas Afiliadas',
             'state_entries.*.unidades_transporte': 'Cantidad de Unidades de Transporte',
             'state_entries.*.pasajeros_diarios': 'Pasajeros Movilizados Diariamente',
@@ -643,11 +703,13 @@ function wizard(config) {
             const idx = this.selectedStates.indexOf(state);
             if (idx >= 0) {
                 this.selectedStates.splice(idx, 1);
+                this.stateError = false;
                 this.stateEntries.splice(
                     this.stateEntries.findIndex(e => e.estado_presencia === state), 1
                 );
             } else {
                 this.selectedStates.push(state);
+                this.stateError = false;
                 this.stateEntries.push({
                     estado_presencia: state,
                     lineas_afiliadas: '',
@@ -688,7 +750,7 @@ function wizard(config) {
             this.$nextTick(() => this.syncFormData());
         },
         syncFormData() {
-            const fields = ['nombre_empresa', 'rif', 'nombre_comercial', 'contacto', 'telefono', 'correo_electronico', 'observacion', 'propuesta_comunicacion'];
+            const fields = ['nombre_empresa', 'rif', 'nombre_comercial', 'contacto', 'telefono', 'correo_electronico', 'observacion', 'propuesta_comunicacion', 'estrategias_comunicacion', 'estrategias_comerciales', 'seguridad_operacional'];
             fields.forEach(name => {
                 const el = document.querySelector(`[name="${name}"]`);
                 if (el) {
@@ -722,6 +784,7 @@ function wizard(config) {
                 this.lockWrapperHeight();
                 this.transitionDirection = 'backward';
                 this.currentStep--;
+                if (this.currentStep === 1) this.stateError = false;
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 setTimeout(() => this.releaseWrapperHeight(), 400);
             }
@@ -761,11 +824,13 @@ function wizard(config) {
                 if (rifEl) rifEl.classList.remove('is-invalid');
 
                 if (this.selectedStates.length === 0) {
+                    this.stateError = true;
                     if (window.showToast) {
-                        showToast('Campos requeridos', 'Debe seleccionar al menos un estado', 'warning');
+                        showToast('Campos requeridos', 'Debe seleccionar al menos un estado para continuar', 'warning');
                     }
                     return false;
                 }
+                this.stateError = false;
                 return true;
             }
             if (this.currentStep === 2) {
@@ -830,6 +895,7 @@ function wizard(config) {
             this.lockWrapperHeight();
             this.transitionDirection = step < this.currentStep ? 'backward' : 'forward';
             this.currentStep = step;
+            if (step === 1) this.stateError = false;
             window.scrollTo({ top: 0, behavior: 'smooth' });
             setTimeout(() => this.releaseWrapperHeight(), 400);
         },

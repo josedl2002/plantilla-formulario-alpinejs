@@ -9,9 +9,9 @@
             <p class="text-muted mb-0">Visualización agregada de los datos registrados</p>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('exportar.csv') }}" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1 px-3" title="Descargar resultados en CSV">
+            <a href="{{ route('exportar.excel') }}" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1 px-3" title="Descargar resultados en Excel">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
-                Descargar CSV
+                Descargar Excel
             </a>
             <small class="text-muted" id="last-update" aria-live="polite">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/></svg>
@@ -200,7 +200,10 @@
                                     <th scope="col">#</th>
                                     <th scope="col">Empresa</th>
                                     <th scope="col">RIF</th>
+                                    <th scope="col">Nombre Comercial</th>
                                     <th scope="col">Contacto</th>
+                                    <th scope="col">Teléfono</th>
+                                    <th scope="col">Correo Electrónico</th>
                                     <th scope="col">Entradas</th>
                                     <th scope="col">Equipos</th>
                                     <th scope="col">Fecha</th>
@@ -212,14 +215,17 @@
                                     <td class="text-muted small">{{ $r->id }}</td>
                                     <td class="fw-medium">{{ $r->nombre_empresa }}</td>
                                     <td>{{ $r->rif ?? '—' }}</td>
+                                    <td>{{ $r->nombre_comercial ?? '—' }}</td>
                                     <td>{{ $r->contacto ?? '—' }}</td>
+                                    <td>{{ $r->telefono ?? '—' }}</td>
+                                    <td>{{ $r->correo_electronico ?? '—' }}</td>
                                     <td>{{ $r->empresaEstados->count() }}</td>
                                     <td>{{ $r->equiposCobro->count() }}</td>
                                     <td><small class="text-muted">{{ $r->created_at->format('d/m/Y H:i') }}</small></td>
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted py-4">No hay registros aún.</td>
+                                    <td colspan="10" class="text-center text-muted py-4">No hay registros aún.</td>
                                 </tr>
                                 @endforelse
                             </tbody>
@@ -250,17 +256,16 @@
 function dashboard() {
     return {
         loading: true,
-        connected: false,
         hasData: {{ $total > 0 ? 'true' : 'false' }},
         charts: {},
-        _eventSource: null,
-        _lastHash: null,
 
         init() {
             const data = {
                 total: {{ $total }},
                 totalStateEntries: {{ $totalStateEntries }},
                 totalEquipos: {{ $totalEquipos }},
+                transportUnits: {{ $transportUnits }},
+                affiliatedLines: {{ $affiliatedLines }},
                 companiesPerState: @json($companiesPerState),
                 entriesPerCompany: @json($entriesPerCompany),
                 transportUnitsPerCompany: @json($transportUnitsPerCompany),
@@ -276,19 +281,7 @@ function dashboard() {
             this.$nextTick(() => {
                 try {
                     this.renderAllCharts(data);
-                    this._lastHash = this._hashOf(data);
                 } catch (e) {}
-                this.initSSE();
-            });
-        },
-
-        _hashOf(d) {
-            return JSON.stringify({
-                t: d.total, te: d.totalStateEntries,
-                cps: d.companiesPerState, epc: d.entriesPerCompany,
-                tupc: d.transportUnitsPerCompany, lpc: d.linesPerCompany,
-                dppc: d.dailyPassengersPerCompany,
-                pq: d.paymentQr, pb: d.paymentBluetooth, pn: d.paymentNfc,
             });
         },
 
@@ -401,29 +394,7 @@ function dashboard() {
             this.createPieFromMap('chartPaymentNfc', data.paymentNfc);
         },
 
-        initSSE() {
-            if (!this.hasData) return;
-            const source = new EventSource('{{ route("dashboard.sse") }}');
-            this._eventSource = source;
-            source.onmessage = (e) => {
-                try {
-                    const data = JSON.parse(e.data);
-                    this.connected = true;
-                    this.updateCards(data);
-                    const h = this._hashOf(data);
-                    if (h !== this._lastHash) {
-                        this._lastHash = h;
-                        this.renderAllCharts(data);
-                    }
-                } catch (err) {}
-            };
-            source.onerror = () => {
-                this.connected = false;
-            };
-        },
-
         destroy() {
-            if (this._eventSource) this._eventSource.close();
             Object.values(this.charts).forEach(function(c) { if (c) c.destroy(); });
             this.charts = {};
         }

@@ -90,7 +90,7 @@ class StatisticsService implements StatisticsServiceInterface
     public function dashboard(): array
     {
         return array_merge($this->aggregate(), [
-            'recent' => EncuestaEmpresa::with('empresaEstados')->latest()->take(10)->get(),
+            'recent' => EncuestaEmpresa::with(['empresaEstados', 'equiposCobro'])->latest()->take(10)->get(),
         ]);
     }
 

@@ -86,7 +86,7 @@
             </div>
         </div>
         <p class="text-center text-muted small mt-3 mb-0">
-            &larr; <a href="{{ route('diagnostic.create') }}" class="text-decoration-none" tabindex="-1">Volver al formulario</a>
+            &larr; <a href="{{ route('empresa-pasaje.create') }}" class="text-decoration-none" tabindex="-1">Volver al formulario</a>
         </p>
     </div>
 </div>

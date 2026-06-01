@@ -8,7 +8,7 @@ class ExportarController extends Controller
     public function __construct(
         private readonly ExportServiceInterface $export
     ) {}
-    public function csv(): StreamedResponse
+    public function excel(): StreamedResponse
     {
         return $this->export->toExcel();
     }

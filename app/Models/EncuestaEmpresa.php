@@ -21,6 +21,9 @@ class EncuestaEmpresa extends Model
         'correo_electronico',
         'observacion',
         'propuesta_comunicacion',
+        'estrategias_comunicacion',
+        'estrategias_comerciales',
+        'seguridad_operacional',
     ];
 
     public function empresaEstados(): HasMany

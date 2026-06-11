@@ -50,29 +50,17 @@ class ExportService implements ExportServiceInterface
             $sheet->freezePane('A2');
             $sheet->setAutoFilter("A1:{$lastColLetter}1");
 
-            // 3. CONFIGURACIÓN DE COLUMNAS (Anchos y Ajuste de Texto)
-            foreach (range(1, count($headers)) as $col) {
-                $letter = Coordinate::stringFromColumnIndex($col);
-                $sheet->getColumnDimension($letter)->setAutoSize(true);
+            // 3. CONFIGURACIÓN DE COLUMNAS (Anchos fijos explícitos)
+            $widths = [
+                'A' => 25, 'B' => 25, 'C' => 25, 'D' => 25, 'E' => 20, 'F' => 30,
+                'G' => 18, 'H' => 18, 'I' => 18, 'J' => 18, 'K' => 14, 'L' => 18, 'M' => 14,
+                'N' => 35, 'O' => 20, 'P' => 20, 'Q' => 20, 'R' => 20,
+                'S' => 45, 'T' => 45, 'U' => 45, 'V' => 45,
+                'W' => 18,
+            ];
+            foreach ($widths as $letter => $width) {
+                $sheet->getColumnDimension($letter)->setWidth($width);
             }
-            
-            // Anchos fijos para columnas de texto largo y listas verticales
-            $sheet->getColumnDimension('N')->setWidth(35); // Rutas
-            $sheet->getColumnDimension('O')->setWidth(20); // Marca
-            $sheet->getColumnDimension('P')->setWidth(20); // Modelo
-            $sheet->getColumnDimension('Q')->setWidth(20); // Número de Serie
-            $sheet->getColumnDimension('R')->setWidth(20); // Código Interno
-            
-            // Columnas de textos largos
-            foreach (['S', 'T', 'U', 'V'] as $col) {
-                $sheet->getColumnDimension($col)->setWidth(40);
-            }
-
-            // Aplicar "Wrap Text" (Ajuste de texto) y Alineación Superior a las columnas clave
-            // Esto es OBLIGATORIO para que los saltos de línea (\n) se vean como listas verticales
-            $sheet->getStyle("N2:{$lastColLetter}10000")->getAlignment()
-                ->setWrapText(true)
-                ->setVertical(Alignment::VERTICAL_TOP);
 
             // 4. LLENADO DE DATOS (1 Fila por Estado)
             $row = 2;
@@ -80,20 +68,16 @@ class ExportService implements ExportServiceInterface
             foreach ($forms as $form) {
                 $estados = $form->empresaEstados;
 
-                // Pre-generar las cadenas de texto con saltos de línea para Equipos
-                // (Como los equipos son generales de la empresa, se repetirán en cada fila de estado, pero apilados verticalmente)
                 $equiposMarcas = $form->equiposCobro->map(fn($e) => $e->marca)->implode("\n");
                 $equiposModelos = $form->equiposCobro->map(fn($e) => $e->modelo)->implode("\n");
                 $equiposSeries = $form->equiposCobro->map(fn($e) => $e->numero_serie)->implode("\n");
                 $equiposCodigos = $form->equiposCobro->map(fn($e) => $e->id_interno)->implode("\n");
 
                 if ($estados->isEmpty()) {
-                    // Si no tiene estados registrados, igual mostramos la empresa
                     $this->writeDataRow($sheet, $row, $form, null, $equiposMarcas, $equiposModelos, $equiposSeries, $equiposCodigos);
                     $row++;
                 } else {
                     foreach ($estados as $entry) {
-                        // Generar lista vertical de rutas para ESTE estado específico
                         $rutasStr = $entry->rutas->map(fn($r) => "{$r->nombre_codigo}: {$r->origen} -> {$r->destino}")->implode("\n");
 
                         $this->writeDataRow($sheet, $row, $form, $entry, $rutasStr, $equiposMarcas, $equiposModelos, $equiposSeries, $equiposCodigos);
@@ -102,7 +86,19 @@ class ExportService implements ExportServiceInterface
                 }
             }
 
-            // 5. GENERAR ARCHIVO
+            // 5. APLICAR ESTILOS AL RANGO REAL DE DATOS
+            $lastRow = $row - 1;
+            if ($lastRow >= 2) {
+                $sheet->getStyle("A2:W{$lastRow}")->getAlignment()
+                    ->setWrapText(true)
+                    ->setVertical(Alignment::VERTICAL_TOP);
+
+                $sheet->getStyle("A2:W{$lastRow}")->applyFromArray([
+                    'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_HAIR, 'color' => ['rgb' => 'CCCCCC']]]
+                ]);
+            }
+
+            // 6. GENERAR ARCHIVO
             $writer = new Xlsx($spreadsheet);
             $writer->save('php://output');
             $spreadsheet->disconnectWorksheets();
@@ -156,10 +152,5 @@ class ExportService implements ExportServiceInterface
         
         // Fecha (W)
         $sheet->setCellValue("W{$row}", $form->created_at?->format('d/m/Y H:i'));
-
-        // Bordes sutiles para las filas
-        $sheet->getStyle("A{$row}:W{$row}")->applyFromArray([
-            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_HAIR, 'color' => ['rgb' => 'CCCCCC']]]
-        ]);
     }
 }

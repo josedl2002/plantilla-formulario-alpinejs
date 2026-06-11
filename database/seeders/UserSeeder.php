@@ -12,11 +12,11 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::create([
-            'name'     => 'mppt',
-            'email'    => 'mppt@transporte.gob.ve',
-            'password' => bcrypt('Mppt.2026'),
+            'name'     => 'admin',
+            'email'    => 'admin@transporte.gob.ve',
+            'password' => bcrypt('123456'),
         ]);
 
-        $this->command->info('Usuario mppt creado correctamente.');
+        $this->command->info('Usuario admin creado correctamente.');
     }
 }

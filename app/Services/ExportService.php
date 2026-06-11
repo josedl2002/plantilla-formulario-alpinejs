@@ -33,6 +33,7 @@ class ExportService implements ExportServiceInterface
                 'Pasajeros Diarios',
                 'Pago QR', 'Pago Bluetooth', 'Pago NFC',
                 'Rutas', 'Equipos de Cobro',
+                'Propuesta de Comunicación',
                 'Estrategias de Comunicación',
                 'Estrategias Comerciales',
                 'Seguridad Operacional',
@@ -46,7 +47,7 @@ class ExportService implements ExportServiceInterface
                 $col++;
             }
 
-            $sheet->getStyle('A1:T1')->getFont()->setBold(true);
+            $sheet->getStyle('A1:U1')->getFont()->setBold(true);
 
             $row = 2;
 
@@ -54,7 +55,7 @@ class ExportService implements ExportServiceInterface
                 $entries = $form->empresaEstados;
 
                 if ($entries->isEmpty()) {
-                    $equiposStr = $form->equiposCobro->map(fn($e) => "{$e->marca} {$e->modelo} (Serie:{$e->numero_serie})")->implode('; ');
+                    $equiposStr = $form->equiposCobro->map(fn($e) => "{$e->marca} {$e->modelo} (Serie:{$e->numero_serie}, Código interno:{$e->id_interno})")->implode('; ');
 
                     $sheet->setCellValue('A' . $row, $form->nombre_empresa);
                     $sheet->setCellValue('B' . $row, $form->rif);
@@ -63,17 +64,18 @@ class ExportService implements ExportServiceInterface
                     $sheet->setCellValue('E' . $row, $form->telefono);
                     $sheet->setCellValue('F' . $row, $form->correo_electronico);
                     $sheet->setCellValue('O' . $row, $equiposStr);
-                    $sheet->setCellValue('P' . $row, $form->estrategias_comunicacion);
-                    $sheet->setCellValue('Q' . $row, $form->estrategias_comerciales);
-                    $sheet->setCellValue('R' . $row, $form->seguridad_operacional);
-                    $sheet->setCellValue('S' . $row, $form->observacion);
-                    $sheet->setCellValue('T' . $row, $form->created_at?->format('d/m/Y H:i'));
+                    $sheet->setCellValue('P' . $row, $form->propuesta_comunicacion);
+                    $sheet->setCellValue('Q' . $row, $form->estrategias_comunicacion);
+                    $sheet->setCellValue('R' . $row, $form->estrategias_comerciales);
+                    $sheet->setCellValue('S' . $row, $form->seguridad_operacional);
+                    $sheet->setCellValue('T' . $row, $form->observacion);
+                    $sheet->setCellValue('U' . $row, $form->created_at?->format('d/m/Y H:i'));
 
                     $row++;
                 } else {
                     foreach ($entries as $entry) {
                         $rutasStr = $entry->rutas->map(fn($r) => "{$r->nombre_codigo}: {$r->origen}->{$r->destino}")->implode('; ');
-                        $equiposStr = $form->equiposCobro->map(fn($e) => "{$e->marca} {$e->modelo} (Serie:{$e->numero_serie})")->implode('; ');
+                        $equiposStr = $form->equiposCobro->map(fn($e) => "{$e->marca} {$e->modelo} (Serie:{$e->numero_serie}, Código interno:{$e->id_interno})")->implode('; ');
 
                         $sheet->setCellValue('A' . $row, $form->nombre_empresa);
                         $sheet->setCellValue('B' . $row, $form->rif);
@@ -90,18 +92,19 @@ class ExportService implements ExportServiceInterface
                         $sheet->setCellValue('M' . $row, $entry->metodo_nfc ? 'Sí' : 'No');
                         $sheet->setCellValue('N' . $row, $rutasStr);
                         $sheet->setCellValue('O' . $row, $equiposStr);
-                        $sheet->setCellValue('P' . $row, $form->estrategias_comunicacion);
-                        $sheet->setCellValue('Q' . $row, $form->estrategias_comerciales);
-                        $sheet->setCellValue('R' . $row, $form->seguridad_operacional);
-                        $sheet->setCellValue('S' . $row, $form->observacion);
-                        $sheet->setCellValue('T' . $row, $form->created_at?->format('d/m/Y H:i'));
+                        $sheet->setCellValue('P' . $row, $form->propuesta_comunicacion);
+                        $sheet->setCellValue('Q' . $row, $form->estrategias_comunicacion);
+                        $sheet->setCellValue('R' . $row, $form->estrategias_comerciales);
+                        $sheet->setCellValue('S' . $row, $form->seguridad_operacional);
+                        $sheet->setCellValue('T' . $row, $form->observacion);
+                        $sheet->setCellValue('U' . $row, $form->created_at?->format('d/m/Y H:i'));
 
                         $row++;
                     }
                 }
             }
 
-            foreach (range(1, 20) as $col) {
+            foreach (range(1, 21) as $col) {
                 $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($col))->setAutoSize(true);
             }
 

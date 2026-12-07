@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
         User::create([
             'name'     => 'mppt',
             'email'    => 'mppt@transporte.gob.ve',
-            'password' => bcrypt('Mppt.2026'),
+            'password' => bcrypt('Admin123'),
         ]);
 
         $this->command->info('Usuario mppt creado correctamente.');
